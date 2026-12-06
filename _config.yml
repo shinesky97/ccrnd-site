@@ -74,6 +74,8 @@ nav:
     url: /insights/
   - name: 세금계산기
     url: /calculators/
+  - name: 결산 사전점검
+    url: /audit-readiness/
   - name: 자료실
     url: /downloads/
   # 방명록 메뉴 숨김 (나중에 다시 쓰려면 아래 두 줄의 주석을 푸세요)
@@ -114,6 +116,7 @@ defaults:
       image: /assets/img/og/default.png
 
 exclude:
+  - _audit_service
   - CLAUDE.md
   - DESIGN.md
   - README.md
