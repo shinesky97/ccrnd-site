@@ -605,7 +605,7 @@ table.board thead th{background:var(--paper-deep);color:var(--muted);font-size:.
 .reel-intro p{grid-column:1;margin:0;color:var(--muted);font-size:.98rem}
 .reel-intro p strong{color:var(--ink);font-weight:700}
 .reel-intro p em{font-style:normal;color:var(--gold,#C9A227);font-weight:700}
-.reel-intro-cta{grid-column:2;grid-row:1 / span 2;display:flex;gap:10px}
+.reel-intro-cta{grid-column:2;grid-row:1 / span 2;display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:760px){.reel-intro-inner{grid-template-columns:1fr}.reel-intro-cta{grid-column:1;grid-row:auto;margin-top:8px}}
 img.profile-photo,img.about-photo{display:block;object-fit:cover;object-position:center top;height:auto}
 img.profile-photo{height:220px}
