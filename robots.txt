@@ -13,4 +13,19 @@ Allow: /
 Disallow: /admin/
 Disallow: /standards/
 
+# AI 검색·답변 로봇 (ChatGPT, Claude, Perplexity, Google AI, Bing Copilot) - 인용을 위해 명시적으로 허용
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Bingbot
+Allow: /
+Disallow: /admin/
+Disallow: /standards/
+
 Sitemap: {{ site.url }}/sitemap.xml

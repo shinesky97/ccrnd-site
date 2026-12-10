@@ -5,7 +5,7 @@ name: 검색엔진 색인 요청 (IndexNow)
 on:
   push:
     branches: [main]
-    paths: ['_posts/**', 'about.md', 'index.html', 'calculators.html', 'real-estate-tax.md']
+    paths: ['_posts/**', 'about.md', 'index.html', 'calculators.html', 'real-estate-tax.md', 'subsidy-settlement.md']
   workflow_dispatch: {}
 
 jobs:
@@ -28,7 +28,7 @@ jobs:
             slug=$(basename "$f" .md | sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}-//')
             urls="$urls https://$HOST/insights/$slug/"
           done
-          for p in about.md:/about/ index.html:/ calculators.html:/calculators/ real-estate-tax.md:/real-estate-tax/; do
+          for p in about.md:/about/ index.html:/ calculators.html:/calculators/ real-estate-tax.md:/real-estate-tax/ subsidy-settlement.md:/subsidy-settlement/; do
             git diff --quiet HEAD~1 HEAD -- "${p%%:*}" || urls="$urls https://$HOST${p#*:}"
           done
           echo "list=$(echo $urls)" >> "$GITHUB_OUTPUT"
