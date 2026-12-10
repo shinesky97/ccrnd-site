@@ -6,10 +6,13 @@
   "@id": "{{ a.about_url | absolute_url }}#person",
   "name": {{ a.name | jsonify }},
   "jobTitle": {{ a.title | jsonify }},
+  "description": {{ a.description | strip | jsonify }},
   "url": "{{ a.about_url | absolute_url }}",
   "image": "{{ a.photo | absolute_url }}",
+  "email": "{{ site.contact.email }}",
   "worksFor": { "@type": "Organization", "name": {{ a.works_for.name | jsonify }}, "url": {{ a.works_for.url | jsonify }} },
-  "hasCredential": { "@type": "EducationalOccupationalCredential", "credentialCategory": "license", "name": {{ a.credential | jsonify }} },
+  "hasCredential": { "@type": "EducationalOccupationalCredential", "credentialCategory": "license", "name": {{ a.credential | jsonify }} },{% if a.alumni_of and a.alumni_of.size > 0 %}
+  "alumniOf": [{% for s in a.alumni_of %}{ "@type": "CollegeOrUniversity", "name": {{ s | jsonify }} }{% unless forloop.last %}, {% endunless %}{% endfor %}],{% endif %}
   "knowsAbout": {{ a.knows_about | jsonify }}{% if a.same_as and a.same_as.size > 0 %},
   "sameAs": {{ a.same_as | jsonify }}{% endif %}
 }
