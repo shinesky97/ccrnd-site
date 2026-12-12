@@ -1,0 +1,66 @@
+---
+layout: default
+title: 세무회계 뉴스레터
+permalink: /newsletter/
+description: 세무·회계결산·정부보조사업 정산 분야 최신 뉴스를 매일 자동으로 모아 정리한 세무회계 뉴스레터입니다.
+noindex: true
+sitemap: false
+---
+{%- comment -%}
+  매일 자동 발행되는 뉴스 브리핑(noindex 글) 모음. 전문가 글은 /insights/ 에서 따로 보여줍니다.
+  탭은 #tax · #accounting · #settlement 해시로 바로 열 수 있습니다.
+{%- endcomment -%}
+{%- assign briefs = site.posts | where_exp: "p", "p.author == site.newsletter_author" -%}
+<div class="page-head">
+  <div class="wrap">
+    <h1>세무회계 뉴스레터</h1>
+    <p class="lead">세무·회계결산·정부보조사업 정산 분야의 최신 뉴스를 매일 아침 자동으로 모아 드립니다. 실무 해설과 판단 기준은 <a href="{{ '/insights/' | relative_url }}">인사이트</a>에 정리합니다.</p>
+  </div>
+</div>
+
+<section style="border-top:0;padding-top:32px">
+  <div class="wrap">
+    <nav class="tabs" aria-label="분야" id="nl-tabs">
+      <a href="#all" data-cat="all" aria-current="page">전체</a>
+      {%- for c in site.categories_meta -%}
+        {%- assign n = briefs | where: "category", c.key | size -%}
+        {%- if n > 0 %}
+      <a href="#{{ c.key }}" data-cat="{{ c.key }}">{{ c.name }}</a>
+        {%- endif -%}
+      {%- endfor %}
+    </nav>
+    <p class="tab-desc">총 {{ briefs.size }}건 · 매일 07:00 자동 발행. 각 기사의 원문은 출처 링크에서 확인해 주세요.</p>
+
+    {% if briefs.size > 0 %}
+    <ul class="post-list" id="nl-list">
+      {%- for post in briefs -%}
+      {%- assign pcat = site.categories_meta | where: "key", post.category | first -%}
+      <li data-cat="{{ post.category }}"><a href="{{ post.url | relative_url }}">
+        <span class="cat c-{{ post.category | default: 'notice' }}">{{ pcat.short | default: '뉴스' }}</span>
+        <span class="t">{{ post.title }}
+          {% if post.summary %}<small>{{ post.summary | truncate: 60 }}</small>{% endif %}
+        </span>
+        <span class="d">{{ post.date | date: "%Y.%m.%d" }}</span>
+      </a></li>
+      {%- endfor -%}
+    </ul>
+    {% else %}
+    <div class="empty">아직 발행된 뉴스레터가 없습니다.</div>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+(function () {
+  var tabs = document.querySelectorAll('#nl-tabs a'), items = document.querySelectorAll('#nl-list li');
+  function show(cat) {
+    if (!document.querySelector('#nl-tabs a[data-cat="' + cat + '"]')) cat = 'all';
+    tabs.forEach(function (t) { t.toggleAttribute('aria-current', t.dataset.cat === cat); if (t.dataset.cat === cat) t.setAttribute('aria-current', 'page'); });
+    items.forEach(function (li) { li.hidden = cat !== 'all' && li.dataset.cat !== cat; });
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function (e) { e.preventDefault(); history.replaceState(null, '', '#' + t.dataset.cat); show(t.dataset.cat); });
+  });
+  show((location.hash || '#all').slice(1));
+})();
+</script>
