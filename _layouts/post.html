@@ -6,7 +6,11 @@ layout: default
   <div class="article-head">
     <div class="wrap-narrow">
       <div class="amet">
+        {%- if page.author == site.newsletter_author %}
+        <a class="c-{{ page.category | default: 'notice' }}" href="{{ '/newsletter/' | relative_url }}">세무회계 뉴스레터</a>
+        {%- else %}
         <a class="c-{{ page.category | default: 'notice' }}" href="{{ '/insights/' | append: page.category | append: '/' | relative_url }}">{{ cat.name | default: '인사이트' }}</a>
+        {%- endif %}
         <span>·</span>
         <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y.%m.%d" }}</time>
         <span>·</span>
@@ -88,8 +92,13 @@ layout: default
   "@type": "BreadcrumbList",
   "itemListElement": [
     { "@type": "ListItem", "position": 1, "name": "홈", "item": "{{ '/' | absolute_url }}" },
+    {%- if page.author == site.newsletter_author %}
+    { "@type": "ListItem", "position": 2, "name": "세무회계 뉴스레터", "item": "{{ '/newsletter/' | absolute_url }}" },
+    { "@type": "ListItem", "position": 3, "name": {{ cat.name | default: '뉴스레터' | jsonify }}, "item": "{{ '/newsletter/' | absolute_url }}" },
+    {%- else %}
     { "@type": "ListItem", "position": 2, "name": "인사이트", "item": "{{ '/insights/' | absolute_url }}" },
     { "@type": "ListItem", "position": 3, "name": {{ cat.name | default: '인사이트' | jsonify }}, "item": "{{ '/insights/' | append: page.category | append: '/' | absolute_url }}" },
+    {%- endif %}
     { "@type": "ListItem", "position": 4, "name": {{ page.title | jsonify }}, "item": "{{ page.url | absolute_url }}" }
   ]
 }

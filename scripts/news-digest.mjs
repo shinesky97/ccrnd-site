@@ -102,6 +102,7 @@ for (const cat of CATEGORIES) {
     `summary: "${cat.label} 분야 최신 뉴스 ${fresh.length}건을 모았습니다. (매일 자동 수집·발행)"`,
     'author: Numbers & Insight 자동 브리핑',
     'noindex: true',      // 방문자에게는 노출, 검색 색인에서만 제외
+    'permalink: /newsletter/:title/',  // 인사이트와 분리해 세무회계 뉴스레터 메뉴에 모음
     'sitemap: false',
     '---',
     '',

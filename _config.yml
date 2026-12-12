@@ -66,6 +66,9 @@ categories_meta:
     color: ink
     desc: 서식 배포, 법령 개정 소식, 공지사항.
 
+# 세무회계 뉴스레터(매일 자동 브리핑) 글을 구분하는 작성자 값 - scripts/news-digest.mjs 의 author 와 같아야 합니다.
+newsletter_author: "Numbers & Insight 자동 브리핑"
+
 # ───────────────────────── 네비게이션 ─────────────────────────
 nav:
   - name: 소개
@@ -74,6 +77,8 @@ nav:
     url: /subsidy-settlement/
   - name: 인사이트
     url: /insights/
+  - name: 뉴스레터
+    url: /newsletter/
   - name: 세금계산기
     url: /calculators/
   - name: 자료실

@@ -150,7 +150,7 @@ title: null
       <h2 class="sec-title">최근 인사이트</h2>
     </div>
     {%- assign articles = site.posts | where_exp: "p", "p.noindex != true" -%}
-    {%- assign briefs = site.posts | where: "noindex", true -%}
+    {%- assign briefs = site.posts | where_exp: "p", "p.author == site.newsletter_author" -%}
     {% if articles.size > 0 %}
     <div class="post-grid">
       {%- for post in articles limit: 4 -%}
@@ -166,7 +166,7 @@ title: null
 
     {%- if briefs.size > 0 %}
     <div class="brief-strip">
-      <span class="brief-label">뉴스 브리핑 <small>매일 자동 수집</small></span>
+      <span class="brief-label"><a href="{{ '/newsletter/' | relative_url }}">세무회계 뉴스레터</a> <small>매일 자동 수집</small></span>
       <ul>
         {%- for b in briefs limit: 3 %}
         <li><a href="{{ b.url | relative_url }}">{{ b.title }}</a></li>
