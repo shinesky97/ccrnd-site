@@ -140,3 +140,9 @@ body:has(.ct-app.client) footer.site{display:none}
 .ct-app [hidden]{display:none !important}
 .sheet .dt th{overflow-wrap:anywhere}
 @media screen and (max-width:480px){.sheet{padding:18px 12px;font-size:11.5px}.sheet .dt th,.sheet .dt td{padding:5px 4px}.sheet .dt th{width:24%;font-size:10.5px}}
+
+/* 도장 이미지 첨부 */
+.ct-seal{display:flex;align-items:center;justify-content:center;min-height:190px;border:1.5px dashed var(--muted);border-radius:12px;background:#fff;margin-bottom:8px;cursor:pointer;text-align:center;color:#9AA0AA;font-size:.95rem;padding:14px}
+.ct-seal img{max-width:170px;max-height:170px}
+.sheet .sig-img.sig-seal{height:64px}
+.sheet .sig-img{display:inline-block;max-width:60%}

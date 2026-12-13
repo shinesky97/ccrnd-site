@@ -154,9 +154,20 @@ description: 회계법인 창천 전자계약 서명 페이지입니다.
       <div class="ct-stepno">5단계</div>
       <h1>서명</h1>
       <p class="ct-sub" id="sign-sub"></p>
+      <div class="ct-seg" id="sign-mode">
+        <label><input type="radio" name="signMode" value="sign" checked><span>직접 서명<small>손가락으로 서명</small></span></label>
+        <label><input type="radio" name="signMode" value="seal"><span>도장 이미지<small>법인 인감 등 사진 첨부</small></span></label>
+      </div>
       <label style="font-size:.84rem;font-weight:700;display:block;margin-bottom:6px" id="sign-main-label"></label>
+      <div id="seal-box" hidden>
+        <div class="ct-seal" id="seal-preview"><span>도장을 흰 종이에 찍어 촬영하거나<br>저장된 도장 이미지를 선택해 주세요</span></div>
+        <input type="file" id="seal-file" accept="image/*" hidden>
+        <div class="ct-pad-tools"><span>흰 배경은 자동으로 투명하게 처리됩니다</span><button type="button" class="ct-link" id="seal-pick">이미지 선택</button></div>
+      </div>
+      <div id="draw-box">
       <div class="ct-pad" id="pad-main-wrap"><canvas id="pad-main" aria-label="서명 입력란"></canvas><div class="ph">여기에 손가락으로 서명해 주세요</div></div>
       <div class="ct-pad-tools"><span>정자로 이름을 쓰셔도 됩니다</span><button type="button" class="ct-link" data-clear="main">다시 쓰기</button></div>
+      </div>
       <div id="sign-holder" hidden>
         <label style="font-size:.84rem;font-weight:700;display:block;margin-bottom:6px" id="sign-holder-label"></label>
         <div class="ct-pad" id="pad-holder-wrap"><canvas id="pad-holder" aria-label="예금주 서명 입력란"></canvas><div class="ph">예금주 서명</div></div>
@@ -177,8 +188,8 @@ description: 회계법인 창천 전자계약 서명 페이지입니다.
   <div id="ct-done" hidden>
     <div class="no-print">
       <div class="ct-done-ico">✓</div>
-      <h1>계약이 완료되었습니다</h1>
-      <p class="ct-sub">서명하신 서류는 담당 회계사에게 전달되었습니다. 아래 버튼으로 사본을 저장해 두세요. 이 화면을 닫으면 다시 볼 수 없습니다.</p>
+      <h1 id="done-title">계약이 완료되었습니다</h1>
+      <p class="ct-sub"><span id="done-msg">서명하신 서류는 담당 회계사에게 전달되었습니다.</span> 아래 버튼으로 사본을 저장해 두세요. 이 화면을 닫으면 다시 볼 수 없습니다.</p>
       <button type="button" class="ct-btn" style="width:100%;margin-bottom:18px" onclick="window.print()">사본 저장 / 인쇄 (PDF)</button>
     </div>
     <div class="ct-docs full" id="done-docs"></div>
@@ -187,7 +198,7 @@ description: 회계법인 창천 전자계약 서명 페이지입니다.
 
 {% include firebase-init.html %}
 <script type="module">
-import { renderDocs, bindNumeric, createSignPad, BANKS, TYPE_LABEL, DOC_VERSION, digits, won, sha256, canonical, usesCms, usesIns, dateK }
+import { renderDocs, bindNumeric, createSignPad, loadSealImage, BANKS, TYPE_LABEL, DOC_VERSION, digits, won, sha256, canonical, usesCms, usesIns, dateK }
   from "{{ '/assets/js/contract-docs.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}";
 
 const $ = (id) => document.getElementById(id);
@@ -201,6 +212,9 @@ const CONTACT = '담당자(손슬기 회계사, 010-4353-2560)에게 문의해 �
 let C = null;      // 계약 조건
 let fb = null;     // Firestore 핸들
 let pads = {};
+let seal = '';   // 첨부한 도장 이미지(data URL)
+const NOTIFY = "{{ site.contract_notify_email | default: site.contact.email }}";
+const ADMIN_URL = "{{ '/admin/contracts/' | absolute_url }}";
 
 /* ───── 계약 불러오기 ───── */
 if (DEMO) {
@@ -258,6 +272,7 @@ function start() {
   form.addEventListener('change', (e) => {
     if (e.target.name === 'payMethod') syncPay();
     if (e.target.name === 'holderType') syncHolder(true);
+    if (e.target.name === 'signMode') syncSignMode();
     if (e.target.id === 'agree-all') agreeBoxes().forEach((c) => { c.checked = e.target.checked; });
     else if (e.target.dataset.agree) $('agree-all').checked = agreeBoxes().every((c) => c.checked);
   });
@@ -269,6 +284,18 @@ function start() {
   form.querySelectorAll('[data-clear]').forEach((btn) => btn.addEventListener('click', () => {
     const k = btn.dataset.clear; pads[k].clear();
   }));
+  $('seal-pick').addEventListener('click', () => $('seal-file').click());
+  $('seal-preview').addEventListener('click', () => $('seal-file').click());
+  $('seal-file').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    try {
+      seal = await loadSealImage(file);
+      $('seal-preview').innerHTML = `<img src="${seal}" alt="첨부한 도장">`;
+      $('seal-pick').textContent = '다른 이미지 선택';
+      $('ct-alert').textContent = '';
+    } catch (_) { $('ct-alert').textContent = '이미지를 읽지 못했습니다. 다른 사진으로 다시 시도해 주세요.'; }
+    e.target.value = '';
+  });
   $('btn-prev').addEventListener('click', () => go(idx - 1));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -293,6 +320,13 @@ function start() {
     return f;
   }
 
+  function syncSignMode() {
+    const isSeal = form.elements.signMode.value === 'seal';
+    $('seal-box').hidden = !isSeal; $('draw-box').hidden = isSeal;
+    $('sign-main-label').textContent = isSeal ? `${$('f-company').value.trim()} 도장(인감) 이미지` : `대표자 ${$('f-ceo').value.trim()} 서명`;
+    if (!isSeal && pads.main) pads.main.resize();
+    $('ct-alert').textContent = '';
+  }
   function syncPay() {
     const m = form.elements.payMethod.value;
     $('pay-cms').hidden = m !== 'cms';
@@ -336,7 +370,6 @@ function start() {
       const f = val();
       const n = 1 + 1 + (usesCms(C, f) ? 1 : 0) + (hasIns ? 1 : 0);
       $('sign-sub').textContent = `한 번의 서명이 서류 ${n}종(계약서, 기초자료${usesCms(C, f) ? ', CMS 출금이체신청서' : ''}${hasIns ? ', 보험사무 위탁서' : ''})에 함께 들어갑니다.`;
-      $('sign-main-label').textContent = `대표자 ${f.ceo} 서명`;
       const needHolder = usesCms(C, f) && !f.holderSame;
       $('sign-holder').hidden = !needHolder;
       $('sign-holder-label').textContent = `예금주 ${f.holder} 서명`;
@@ -346,6 +379,7 @@ function start() {
           pads[k].onChange((d) => { $('pad-' + k + '-wrap').classList.toggle('dirty', d); $('ct-alert').textContent = ''; });
         } else pads[k].resize();
       });
+      syncSignMode();
     }
     window.scrollTo(0, 0);
   }
@@ -371,7 +405,9 @@ function start() {
       $('ct-alert').textContent = '필수 항목에 모두 동의해 주세요.'; return false;
     }
     if (s === 'sign') {
-      if (pads.main.isEmpty()) { $('ct-alert').textContent = '서명란에 서명해 주세요.'; return false; }
+      const isSeal = form.elements.signMode.value === 'seal';
+      if (isSeal && !seal) { $('ct-alert').textContent = '도장 이미지를 첨부해 주세요.'; return false; }
+      if (!isSeal && pads.main.isEmpty()) { $('ct-alert').textContent = '서명란에 서명해 주세요.'; return false; }
       if (!$('sign-holder').hidden && pads.holder.isEmpty()) { $('ct-alert').textContent = '예금주 서명란에도 서명해 주세요.'; return false; }
     }
     if (first) {
@@ -402,11 +438,31 @@ function start() {
     } catch (_) {}
   }
 
+  // 서명 완료 알림 메일 (요약만 보냅니다. 계좌·비밀번호 등은 관리자 화면에서만 확인)
+  function notify(f, now) {
+    if (!NOTIFY) return;
+    const p = (n) => String(n).padStart(2, '0');
+    fetch('https://formsubmit.co/ajax/' + encodeURIComponent(NOTIFY), {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        _subject: `[전자계약 서명 완료] ${f.company}`, _template: 'table', _captcha: 'false',
+        '회사명': f.company, '대표자': f.ceo, '사업자등록번호': f.bizno, '연락처': f.phone, '이메일': f.email || '-',
+        '업무': TYPE_LABEL[C.type] || '', '월 보수': won(C.fee) + '원 (부가세 별도)', '지급일': '매월 ' + C.payDay + '일',
+        '지급방법': f.payMethod === 'cms' ? 'CMS 자동이체' : '계좌이체',
+        '서명 방식': form.elements.signMode.value === 'seal' ? '도장 이미지' : '직접 서명',
+        '서명 시각': `${dateK(now)} ${p(now.getHours())}:${p(now.getMinutes())}`,
+        '요청사항': f.request || '-',
+        '서류 확인·PDF 저장': ADMIN_URL
+      })
+    }).catch(() => {});
+  }
+
   async function submit() {
     const btn = $('btn-next');
     btn.disabled = true; btn.textContent = '전송 중입니다';
     const f = val();
-    const sigs = { main: pads.main.toDataURL() };
+    const isSeal = form.elements.signMode.value === 'seal';
+    const sigs = { main: isSeal ? seal : pads.main.toDataURL(), mainType: isSeal ? 'seal' : 'sign' };
     if (!$('sign-holder').hidden) sigs.holder = pads.holder.toDataURL();
     const terms = { type: C.type, fee: C.fee, payDay: C.payDay, docs: C.docs || {}, bank: C.bank || {} };
     const now = new Date();
@@ -424,6 +480,11 @@ function start() {
         await batch.commit();
       }
       try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+      if (!DEMO) notify(f, now);
+      if (!C.eulSign) {
+        $('done-title').textContent = '서명이 접수되었습니다';
+        $('done-msg').textContent = '담당 회계사가 내용을 확인한 뒤 계약이 확정되며, 확정본은 따로 보내 드립니다.';
+      }
       const p = (n) => String(n).padStart(2, '0');
       const stamp = `전자서명 완료 ${dateK(now)} ${p(now.getHours())}:${p(now.getMinutes())} · 문서번호 ${DEMO ? 'DEMO' : token.slice(0, 8)} · 확인값 ${hash}`;
       $('done-docs').innerHTML = renderDocs(C, f, sigs, { date: now, stamp });

@@ -141,6 +141,38 @@ export function createSignPad(canvas) {
   };
 }
 
+/* ───────── 도장 이미지 ─────────
+   사진을 가로·세로 최대 420px 로 줄이고, 흰 종이 배경을 투명하게 바꿔 data URL 로 돌려줍니다. */
+export function loadSealImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const make = (max) => {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+        const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
+        for (let i = 0; i < a.length; i += 4) {
+          const mn = Math.min(a[i], a[i + 1], a[i + 2]), mx = Math.max(a[i], a[i + 1], a[i + 2]);
+          if (mn > 185 && mx - mn < 45) a[i + 3] = 0;                 // 밝고 무채색인 부분 = 종이
+          else if (mn > 150 && mx - mn < 45) a[i + 3] = Math.round(a[i + 3] * (185 - mn) / 35);
+        }
+        x.putImageData(d, 0, 0);
+        return c.toDataURL('image/png');
+      };
+      let out = make(420);
+      for (const m of [320, 240, 180]) { if (out.length <= 250000) break; out = make(m); }
+      if (out.length > 280000) return reject(new Error('size'));
+      resolve(out);
+    };
+    img.src = url;
+  });
+}
+
 /* ───────── 변조 확인용 해시 ───────── */
 export async function sha256(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -215,7 +247,7 @@ const INS_ITEMS = [
 /* ───────── 서류 렌더링 ───────── */
 const box = (on) => (on ? '☑' : '□');
 const blank = (v, w) => (v ? esc(v) : `<span class="blank" style="min-width:${w || 5}em"></span>`);
-const sigImg = (src) => (src ? `<img class="sig-img" src="${esc(src)}" alt="서명">` : '<span class="sig-wait">(서명 또는 인)</span>');
+const sigImg = (src, type) => (src ? `<img class="sig-img${type === 'seal' ? ' sig-seal' : ''}" src="${esc(src)}" alt="${type === 'seal' ? '도장' : '서명'}">` : '<span class="sig-wait">(서명 또는 인)</span>');
 
 export function usesCms(c, f) { return !!(c.docs && c.docs.cms) && f.payMethod === 'cms'; }
 export function usesIns(c) { return !!(c.docs && c.docs.insurance); }
@@ -257,7 +289,7 @@ function contractSheet(c, f, sigs, date) {
   <p class="sheet-date">${esc(dateK(date))}</p>
   <table class="sign-t">
     <tr><th rowspan="2">갑</th><td>회사명 : ${esc(f.company)}</td></tr>
-    <tr><td>대표자 : ${esc(f.ceo)} ${sigImg(sigs.main)}</td></tr>
+    <tr><td>대표자 : ${esc(f.ceo)} ${sigImg(sigs.main, sigs.mainType)}</td></tr>
     <tr><th rowspan="2">을</th><td>회계법인명 : ${EUL.name}</td></tr>
     <tr><td>담당자 : ${EUL.person} ${c.eulSign ? sigImg(c.eulSign) : '<span class="sig-wait">(전자서명)</span>'}</td></tr>
   </table>
@@ -308,8 +340,8 @@ function cmsSheet(c, f, sigs, date) {
   <div class="terms"><h5>◇ 금융거래정보의 제공동의서 ◇</h5><p>본 신청과 관련하여 본인은 금융거래정보를 출금이체를 신규 신청하는 때로부터 해지 신청할 때까지 상기 수납기관에 제공하는 것에 대하여 「금융실명거래 및 비밀보장에 관한 법률」의 규정에 따라 동의 합니다.</p></div>
   <p class="sheet-date">${esc(dateK(date))}</p>
   <table class="sign-t">
-    <tr><th>신청인</th><td>${esc(f.ceo)} ${sigImg(sigs.main)}</td></tr>
-    <tr><th>예금주</th><td>${esc(f.holder)} ${same ? sigImg(sigs.main) : sigImg(sigs.holder)}</td></tr>
+    <tr><th>신청인</th><td>${esc(f.ceo)} ${sigImg(sigs.main, sigs.mainType)}</td></tr>
+    <tr><th>예금주</th><td>${esc(f.holder)} ${same ? sigImg(sigs.main, sigs.mainType) : sigImg(sigs.holder)}</td></tr>
   </table>
   <p class="note">* 신청인과 예금주가 상이한 경우에는 예금주의 동의가 필요합니다.</p>
 </article>`;
@@ -333,7 +365,7 @@ function insSheet(c, f, sigs, date) {
   <p class="sheet-date">${esc(dateK(date))}</p>
   <table class="sign-t">
     <tr><th rowspan="2">위탁사업주</th><td>주소 : ${esc(f.address)}</td></tr>
-    <tr><td>성명 : ${esc(f.ceo)} ${sigImg(sigs.main)}</td></tr>
+    <tr><td>성명 : ${esc(f.ceo)} ${sigImg(sigs.main, sigs.mainType)}</td></tr>
   </table>
   <p class="closing">${INS_AGENT.name} 보험사무대행기관 대표 귀하</p>
   <p class="note">보험사무대행기관: ${INS_AGENT.name} / ${INS_AGENT.address} / 대표자 ${INS_AGENT.ceo}</p>
