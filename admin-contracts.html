@@ -1,0 +1,266 @@
+---
+layout: default
+title: 전자계약 관리
+permalink: /admin/contracts/
+sitemap: false
+noindex: true
+app: true
+extra_css: /assets/css/contract.css
+description: 관리자 전용 전자계약 관리 페이지입니다.
+---
+<div class="ct-app admin" id="ct-admin">
+  <div id="ad-setup" class="ct-msg" hidden>Firebase 설정이 아직 없어 이용할 수 없습니다.</div>
+
+  <form id="ad-login" class="form-card no-print" hidden style="max-width:420px">
+    <h2>관리자 로그인</h2>
+    <div><label for="a-email">이메일</label><input id="a-email" type="email" required autocomplete="username"></div>
+    <div><label for="a-pw">비밀번호</label><input id="a-pw" type="password" required autocomplete="current-password"></div>
+    <button class="f-submit" type="submit">로그인</button>
+    <p id="a-err" class="consult-note" style="color:var(--inju)"></p>
+  </form>
+
+  <div id="ad-main" hidden>
+    <div class="no-print">
+      <div class="ct-top">
+        <h1 style="margin:0">전자계약 관리</h1>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="ct-btn sm ghost" style="flex:none" href="{{ '/sign/?demo=1' | relative_url }}" target="_blank" rel="noopener">고객 화면 미리보기</a>
+          <a class="ct-btn sm ghost" style="flex:none" href="{{ '/admin/' | relative_url }}">상담 게시판</a>
+          <button class="ct-btn sm ghost" style="flex:none" id="a-logout" type="button">로그아웃</button>
+        </div>
+      </div>
+
+      <!-- 새 계약 -->
+      <form id="new-form" class="ct-card" novalidate>
+        <h2>새 계약 링크 만들기</h2>
+        <p class="ct-sub" style="margin:4px 0 14px">조건만 정하면 됩니다. 사업자 정보와 계좌는 고객이 휴대폰에서 직접 입력하고 서명합니다.</p>
+        <div class="ct-grid">
+          <div class="ct-f"><label for="n-name">거래처명<span class="opt">(선택, 미리 채움)</span></label><input id="n-name" maxlength="60"></div>
+          <div class="ct-f"><label for="n-fee">월 보수 (부가세 별도)<span class="req">*</span></label><input id="n-fee" data-num="money" placeholder="숫자만 입력" required><div class="err">월 보수를 숫자로 입력해 주세요.</div></div>
+          <div class="ct-f"><label for="n-day">지급일 (매월)<span class="req">*</span></label><input id="n-day" data-num="digits" data-max="2" value="26" required><div class="err">1-31 사이 숫자를 입력해 주세요.</div></div>
+        </div>
+        <div class="ct-seg" style="max-width:420px">
+          <label><input type="radio" name="type" value="bookkeeping" checked><span>기장대리</span></label>
+          <label><input type="radio" name="type" value="advisory"><span>세무고문</span></label>
+        </div>
+        <label class="ct-check"><input type="checkbox" id="n-cms" checked><span>CMS 출금이체신청서 포함<small>고객이 자동이체를 고르면 신청서가 함께 작성됩니다</small></span></label>
+        <label class="ct-check"><input type="checkbox" id="n-ins"><span>보험사무대행기관 사무위탁서 포함<small>고용·산재보험 사무위탁 (노무법인한길 안산지점)</small></span></label>
+        <p class="ct-alert" id="n-alert" style="margin-top:10px"></p>
+        <button class="ct-btn" type="submit" style="width:100%">서명 링크 만들기</button>
+        <div id="n-result" hidden>
+          <div class="ct-linkbox"><input id="n-link" readonly><button type="button" class="ct-btn sm" id="n-copy">복사</button><button type="button" class="ct-btn sm ghost" id="n-share" hidden>공유</button></div>
+          <p class="hint" style="font-size:.8rem;color:var(--muted);margin-top:6px">이 링크를 카카오톡이나 문자로 고객에게 보내 주세요. 링크를 아는 사람만 열 수 있습니다.</p>
+        </div>
+      </form>
+
+      <!-- 설정 -->
+      <details class="ct-card" id="set-box">
+        <summary style="cursor:pointer;font-weight:800">기본 설정 (을 서명, 계좌이체용 입금 계좌)</summary>
+        <div style="margin-top:14px">
+          <div class="ct-grid">
+            <div class="ct-f"><label for="s-holder">예금주</label><input id="s-holder" maxlength="40"></div>
+            <div class="ct-f"><label for="s-bank">금융기관</label><input id="s-bank" maxlength="30"></div>
+            <div class="ct-f"><label for="s-account">계좌번호</label><input id="s-account" data-num="digits" data-max="20" placeholder="숫자만 입력"></div>
+          </div>
+          <label style="font-size:.84rem;font-weight:700;display:block;margin-bottom:6px">을(손슬기) 서명 <span style="font-weight:500;color:var(--muted)">- 저장해 두면 새로 만드는 계약서의 을 서명란에 들어갑니다</span></label>
+          <div id="s-sign-cur" style="margin-bottom:8px"></div>
+          <div class="ct-pad" id="s-pad-wrap" style="max-width:420px"><canvas id="s-pad"></canvas><div class="ph">새 서명을 그리면 교체됩니다</div></div>
+          <div class="ct-pad-tools" style="max-width:420px"><span></span><button type="button" class="ct-link" id="s-clear">다시 쓰기</button></div>
+          <button type="button" class="ct-btn sm" id="s-save">설정 저장</button> <span id="s-msg" style="font-size:.85rem;color:var(--green);font-weight:700"></span>
+        </div>
+      </details>
+
+      <!-- 목록 -->
+      <div class="ct-card" style="overflow-x:auto">
+        <h2 id="list-title">계약 목록</h2>
+        <table class="ct-list" style="margin-top:8px">
+          <thead><tr><th>거래처</th><th>업무</th><th>월 보수</th><th>상태</th><th>생성일</th><th>서명일</th><th>관리</th></tr></thead>
+          <tbody id="list-body"></tbody>
+        </table>
+        <div id="list-empty" class="empty" hidden style="margin-top:10px">아직 만든 계약이 없습니다.</div>
+      </div>
+    </div>
+
+    <!-- 서명본 보기 -->
+    <div id="view" hidden>
+      <div class="ct-top no-print">
+        <h2 id="view-title" style="margin:0"></h2>
+        <div style="display:flex;gap:8px">
+          <button class="ct-btn sm" type="button" onclick="window.print()">인쇄 / PDF 저장</button>
+          <button class="ct-btn sm ghost" type="button" id="view-close">닫기</button>
+        </div>
+      </div>
+      <p class="ct-sub no-print" id="view-meta"></p>
+      <div class="ct-docs full" id="view-docs"></div>
+    </div>
+  </div>
+</div>
+
+{% include firebase-init.html %}
+<script type="module">
+import { renderDocs, bindNumeric, createSignPad, TYPE_LABEL, esc, digits, won, sha256, canonical, dateK }
+  from "{{ '/assets/js/contract-docs.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}";
+
+const $ = (id) => document.getElementById(id);
+const SIGN_URL = "{{ '/sign/' | absolute_url }}";
+
+if (!window.CCRND_FB_READY) { $('ad-setup').hidden = false; }
+else {
+  const V = '10.12.0';
+  const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } =
+    await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+  const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  const app = initializeApp(window.CCRND_FB);
+  const auth = getAuth(app), db = fs.getFirestore(app);
+  const ADMIN = window.CCRND_FB.adminEmail;
+  const err = $('a-err');
+  let unsub = null, settings = {}, pad = null, booted = false;
+
+  $('ad-login').addEventListener('submit', async (e) => {
+    e.preventDefault(); err.textContent = '';
+    try { await signInWithEmailAndPassword(auth, $('a-email').value.trim(), $('a-pw').value); }
+    catch (_) { err.textContent = '로그인에 실패했습니다. 이메일·비밀번호를 확인해 주세요.'; }
+  });
+  $('a-logout').addEventListener('click', () => signOut(auth));
+
+  onAuthStateChanged(auth, (user) => {
+    if (user && (!ADMIN || user.email === ADMIN)) {
+      $('ad-login').hidden = true; $('ad-main').hidden = false;
+      boot();
+    } else {
+      if (unsub) { unsub(); unsub = null; }
+      $('ad-main').hidden = true; $('ad-login').hidden = false;
+      if (user && ADMIN && user.email !== ADMIN) { err.textContent = '이 계정은 열람 권한이 없습니다.'; signOut(auth); }
+    }
+  });
+
+  const fmtTs = (ts) => { if (!ts || !ts.toDate) return '-'; const d = ts.toDate(); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+  const linkOf = (id) => `${SIGN_URL}?c=${id}`;
+  const newToken = () => { const a = crypto.getRandomValues(new Uint8Array(24)); return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, ''); };
+  async function copy(text, btn) {
+    try { await navigator.clipboard.writeText(text); } catch (_) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    if (btn) { const o = btn.textContent; btn.textContent = '복사됨'; setTimeout(() => { btn.textContent = o; }, 1500); }
+  }
+
+  async function boot() {
+    if (!booted) {
+      booted = true;
+      bindNumeric($('ct-admin'));
+      bindNew(); bindSettings(); bindList();
+    }
+    try { const s = await fs.getDoc(fs.doc(db, 'contract_settings', 'main')); settings = s.exists() ? s.data() : {}; } catch (_) { settings = {}; }
+    $('s-holder').value = settings.bankHolder || ''; $('s-bank').value = settings.bankName || ''; $('s-account').value = settings.bankAccount || '';
+    showCurSign();
+    watch();
+  }
+
+  /* ───── 새 계약 ───── */
+  function bindNew() {
+    const form = $('new-form');
+    form.addEventListener('input', (e) => { const w = e.target.closest('.ct-f'); if (w) w.classList.remove('bad'); $('n-alert').textContent = ''; });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fee = Number(digits($('n-fee').value)), day = Number(digits($('n-day').value));
+      let ok = true;
+      if (!fee) { $('n-fee').closest('.ct-f').classList.add('bad'); ok = false; }
+      if (!(day >= 1 && day <= 31)) { $('n-day').closest('.ct-f').classList.add('bad'); ok = false; }
+      if (!ok) return;
+      const id = newToken();
+      const data = {
+        status: 'sent', created: fs.serverTimestamp(), signedAt: null,
+        type: form.elements.type.value, fee, payDay: day,
+        docs: { cms: $('n-cms').checked, insurance: $('n-ins').checked },
+        clientName: $('n-name').value.trim().slice(0, 60),
+        bank: { holder: settings.bankHolder || '', name: settings.bankName || '', account: settings.bankAccount || '' },
+        eulSign: settings.eulSign || ''
+      };
+      try {
+        await fs.setDoc(fs.doc(db, 'contracts', id), data);
+        $('n-link').value = linkOf(id); $('n-result').hidden = false;
+        $('n-share').hidden = !navigator.share;
+        $('n-name').value = '';
+      } catch (ex) { $('n-alert').textContent = '링크를 만들지 못했습니다. Firestore 보안 규칙이 게시되었는지 확인해 주세요.'; }
+    });
+    $('n-copy').addEventListener('click', (e) => copy($('n-link').value, e.target));
+    $('n-share').addEventListener('click', () => navigator.share({ title: '회계법인 창천 세무대리 계약', text: '아래 링크에서 계약 내용을 확인하고 서명해 주세요.', url: $('n-link').value }).catch(() => {}));
+  }
+
+  /* ───── 설정 ───── */
+  function showCurSign() {
+    $('s-sign-cur').innerHTML = settings.eulSign
+      ? `<img src="${esc(settings.eulSign)}" alt="현재 서명" style="height:60px;border:1px solid var(--rule);border-radius:8px;background:#fff"> <span style="font-size:.8rem;color:var(--muted)">현재 저장된 서명</span>`
+      : '<span style="font-size:.8rem;color:var(--muted)">저장된 서명이 없습니다. 없으면 계약서에 "(전자서명)"으로 표시됩니다.</span>';
+  }
+  function bindSettings() {
+    $('set-box').addEventListener('toggle', () => {
+      if (!$('set-box').open) return;
+      if (!pad) { pad = createSignPad($('s-pad')); pad.onChange((d) => $('s-pad-wrap').classList.toggle('dirty', d)); } else pad.resize();
+    });
+    $('s-clear').addEventListener('click', () => pad && pad.clear());
+    $('s-save').addEventListener('click', async () => {
+      const next = { bankHolder: $('s-holder').value.trim(), bankName: $('s-bank').value.trim(), bankAccount: digits($('s-account').value), eulSign: settings.eulSign || '' };
+      if (pad && !pad.isEmpty()) next.eulSign = pad.toDataURL();
+      try {
+        await fs.setDoc(fs.doc(db, 'contract_settings', 'main'), next);
+        settings = next; if (pad) pad.clear(); showCurSign();
+        $('s-msg').style.color = 'var(--green)'; $('s-msg').textContent = '저장했습니다. 이후 만드는 링크부터 적용됩니다.';
+      } catch (_) { $('s-msg').style.color = 'var(--inju)'; $('s-msg').textContent = '저장하지 못했습니다.'; }
+    });
+  }
+
+  /* ───── 목록 ───── */
+  let rows = {};
+  function watch() {
+    if (unsub) return;
+    unsub = fs.onSnapshot(fs.query(fs.collection(db, 'contracts'), fs.orderBy('created', 'desc')), (snap) => {
+      rows = {};
+      $('list-empty').hidden = snap.size > 0;
+      $('list-title').textContent = `계약 목록 (${snap.size}건)`;
+      $('list-body').innerHTML = snap.docs.map((d) => {
+        const c = d.data(); rows[d.id] = c;
+        const signed = c.status === 'signed';
+        return `<tr data-id="${esc(d.id)}">
+          <td><b>${esc(c.clientName) || '(미입력)'}</b></td><td>${esc(TYPE_LABEL[c.type] || '')}</td><td>${won(c.fee)}원</td>
+          <td><span class="ct-badge ${signed ? 'signed' : ''}">${signed ? '서명 완료' : '서명 대기'}</span></td>
+          <td>${fmtTs(c.created)}</td><td>${fmtTs(c.signedAt)}</td>
+          <td>${signed ? '<button class="ct-link" data-act="view">서류 보기</button>' : '<button class="ct-link" data-act="copy">링크 복사</button>'}
+              <button class="ct-link" data-act="del" style="color:var(--inju);margin-left:10px">삭제</button></td></tr>`;
+      }).join('');
+    });
+  }
+  function bindList() {
+    $('list-body').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-act]'); if (!btn) return;
+      const id = btn.closest('tr').dataset.id, c = rows[id];
+      if (btn.dataset.act === 'copy') copy(linkOf(id), btn);
+      if (btn.dataset.act === 'del') {
+        const signed = c.status === 'signed';
+        if (!confirm(signed ? '서명이 완료된 계약입니다. 서명본까지 모두 삭제됩니다. 삭제할까요?' : '이 계약 링크를 삭제할까요? 고객이 더 이상 열 수 없게 됩니다.')) return;
+        try { await fs.deleteDoc(fs.doc(db, 'contract_submissions', id)); await fs.deleteDoc(fs.doc(db, 'contracts', id)); } catch (_) { alert('삭제하지 못했습니다.'); }
+      }
+      if (btn.dataset.act === 'view') view(id, c);
+    });
+    $('view-close').addEventListener('click', () => { $('view').hidden = true; $('view-docs').innerHTML = ''; });
+  }
+  async function view(id, c) {
+    try {
+      const s = await fs.getDoc(fs.doc(db, 'contract_submissions', id));
+      if (!s.exists()) return alert('서명본을 찾을 수 없습니다.');
+      const d = s.data();
+      const when = d.created && d.created.toDate ? d.created.toDate() : new Date(d.signedAtClient);
+      const p = (n) => String(n).padStart(2, '0');
+      const terms = Object.assign({}, d.terms, { eulSign: c.eulSign || '' });
+      const check = await sha256(canonical(d.terms, d.form));
+      const okHash = check === d.hash;
+      const stamp = `전자서명 완료 ${dateK(when)} ${p(when.getHours())}:${p(when.getMinutes())} · 문서번호 ${id.slice(0, 8)} · 확인값 ${d.hash}`;
+      $('view-title').textContent = (d.form.company || '') + ' 계약 서류';
+      $('view-meta').innerHTML = `서명 시각 ${esc(dateK(when))} ${p(when.getHours())}:${p(when.getMinutes())} · 접속 기기 ${esc(d.ua || '')}<br>` +
+        (okHash ? '<b style="color:var(--green)">확인값 일치 - 서명 이후 내용이 바뀌지 않았습니다.</b>' : '<b style="color:var(--inju)">확인값 불일치 - 서명 당시 내용과 다릅니다.</b>');
+      $('view-docs').innerHTML = renderDocs(terms, d.form, d.sigs || {}, { admin: true, date: when, stamp });
+      $('view').hidden = false;
+      $('view').scrollIntoView({ behavior: 'smooth' });
+    } catch (_) { alert('서명본을 불러오지 못했습니다.'); }
+  }
+}
+</script>

@@ -1,0 +1,142 @@
+/* 전자계약 - 서명 페이지(/sign/)·관리자 계약 관리(/admin/contracts/) 공용 */
+
+/* 서명 페이지는 사이트 메뉴·푸터 없이 계약 화면만 보여 줍니다 */
+body:has(.ct-app.client) header.site,
+body:has(.ct-app.client) footer.site{display:none}
+
+.ct-app{max-width:640px;margin:0 auto;padding:20px 18px 120px}
+.ct-app.admin{max-width:980px;padding-bottom:60px}
+.ct-brand{font-weight:800;font-size:.82rem;letter-spacing:.08em;color:var(--blue);margin-bottom:14px}
+.ct-app h1{font-size:1.45rem;font-weight:900;line-height:1.35;margin-bottom:6px}
+.ct-app h2{font-size:1.15rem;font-weight:800;margin-bottom:4px}
+.ct-sub{color:var(--muted);font-size:.92rem;margin-bottom:18px}
+.ct-card{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:18px;margin-bottom:14px}
+.ct-msg{background:#fff;border:1px solid var(--rule);border-left:3px solid var(--inju);border-radius:10px;padding:18px;font-size:.95rem}
+
+/* 진행 표시 */
+.ct-prog{display:flex;gap:5px;margin:4px 0 20px}
+.ct-prog i{flex:1;height:4px;border-radius:2px;background:var(--rule)}
+.ct-prog i.on{background:var(--blue)}
+.ct-stepno{font-size:.78rem;font-weight:700;color:var(--blue);margin-bottom:4px}
+
+/* 계약 조건 요약 */
+.ct-terms{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:.95rem}
+.ct-terms dt{color:var(--muted);font-weight:600}
+.ct-terms dd{font-weight:700}
+
+/* 입력란 */
+.ct-f{margin-bottom:14px}
+.ct-f label{display:block;font-size:.84rem;font-weight:700;color:var(--ink);margin-bottom:6px;letter-spacing:0}
+.ct-f label .opt{font-weight:500;color:var(--muted);margin-left:4px}
+.ct-f label .req{color:var(--inju);margin-left:2px}
+.ct-f input,.ct-f select,.ct-f textarea{
+  width:100%;padding:14px;font:inherit;font-size:16px;background:#fff;color:var(--ink);
+  border:1px solid var(--rule);border-radius:10px;-webkit-appearance:none;appearance:none}
+.ct-f select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.ct-f textarea{min-height:90px;resize:vertical}
+.ct-f input:focus,.ct-f select:focus,.ct-f textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(39,73,122,.12)}
+.ct-f.bad input,.ct-f.bad select{border-color:var(--inju)}
+.ct-f .hint{font-size:.78rem;color:var(--muted);margin-top:5px}
+.ct-f .err{font-size:.78rem;color:var(--inju);margin-top:5px;display:none}
+.ct-f.bad .err{display:block}
+.ct-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:420px){.ct-row{grid-template-columns:1fr}}
+
+/* 선택 버튼(라디오) */
+.ct-seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.ct-seg label{display:block;margin:0;cursor:pointer;position:relative}
+.ct-seg input{position:absolute;left:0;top:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
+.ct-seg span{display:block;text-align:center;padding:14px 8px;border:1.5px solid var(--rule);border-radius:10px;background:#fff;font-weight:700;font-size:.95rem}
+.ct-seg small{display:block;font-weight:500;color:var(--muted);font-size:.76rem;margin-top:2px}
+.ct-seg input:checked + span{border-color:var(--blue);background:rgba(39,73,122,.06);color:var(--blue)}
+.ct-seg input:focus-visible + span{box-shadow:0 0 0 3px rgba(39,73,122,.2)}
+
+/* 체크 항목 */
+.ct-check{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--rule);cursor:pointer;font-size:.95rem;margin:0;font-weight:600;color:var(--ink);letter-spacing:0}
+.ct-check:first-of-type{border-top:0}
+.ct-check input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--blue);padding:0}
+.ct-check small{display:block;font-weight:500;color:var(--muted);font-size:.8rem}
+.ct-check.all{font-weight:800;border-top:0;border-bottom:2px solid var(--ink);padding-top:4px}
+
+/* 서류 미리보기 영역 */
+.ct-docs{max-height:52vh;overflow:auto;border:1px solid var(--rule);border-radius:12px;background:var(--paper-deep);padding:10px;margin-bottom:14px;-webkit-overflow-scrolling:touch}
+.ct-docs.full{max-height:none}
+
+/* 서명 패드 */
+.ct-pad{position:relative;border:1.5px dashed var(--muted);border-radius:12px;background:#fff;margin-bottom:8px}
+.ct-pad canvas{display:block;width:100%;height:190px;touch-action:none;border-radius:12px}
+.ct-pad .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#B6BBC4;font-size:1rem;pointer-events:none}
+.ct-pad.dirty .ph{display:none}
+.ct-pad-tools{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;color:var(--muted);margin-bottom:16px}
+.ct-link{background:none;border:0;color:var(--blue);font:inherit;font-weight:700;cursor:pointer;padding:6px 0;text-decoration:underline}
+
+/* 하단 고정 버튼 */
+.ct-bar{position:fixed;left:0;right:0;bottom:0;background:rgba(251,251,248,.96);backdrop-filter:blur(8px);border-top:1px solid var(--rule);padding:12px 18px calc(12px + env(safe-area-inset-bottom));z-index:40}
+.ct-bar-in{max-width:604px;margin:0 auto;display:flex;gap:10px}
+.ct-btn{flex:1;padding:16px;border-radius:12px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
+.ct-btn:disabled{opacity:.5;cursor:default}
+.ct-btn.ghost{flex:0 0 92px;background:#fff;color:var(--ink);border-color:var(--rule)}
+.ct-btn.sm{flex:none;padding:9px 14px;font-size:.85rem;border-radius:9px}
+.ct-alert{color:var(--inju);font-size:.88rem;font-weight:600;margin:0 0 12px;min-height:1.2em}
+.ct-done-ico{width:56px;height:56px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin-bottom:14px}
+
+/* ───── 서류(계약서·신청서) 본문 ───── */
+.sheet{background:#fff;color:#111;border:1px solid #D0D3D9;padding:22px 18px;margin:0 0 10px;font-size:12.5px;line-height:1.65;word-break:keep-all}
+.sheet-title{font-size:20px;font-weight:900;text-align:center;letter-spacing:.2em;margin:4px 0 6px}
+.sheet-title.sm{font-size:17px;letter-spacing:.05em;margin-bottom:12px}
+.sheet-title small{font-size:12px;font-weight:500;letter-spacing:0}
+.sheet-type{text-align:right;font-weight:700;margin-bottom:8px}
+.sheet h3{font-size:13px;font-weight:800;margin:12px 0 2px}
+.sheet h4{font-size:12.5px;font-weight:800;margin:12px 0 5px}
+.sheet h5{font-size:11.5px;font-weight:800;margin:8px 0 2px}
+.sheet p{margin:0 0 2px;padding-left:.6em}
+.sheet p.ind{padding-left:1.4em}
+.sheet .lead-line{margin:12px 0 4px;padding:0;font-weight:600}
+.sheet .closing{margin-top:14px;padding:0}
+.sheet .agree-line{margin:10px 0;padding:0;font-weight:700}
+.sheet .note{font-size:11px;color:#555;padding:0;margin-top:6px}
+.sheet .sheet-date{text-align:center;font-weight:700;margin:16px 0 10px;padding:0}
+.sheet .terms{border:1px solid #D0D3D9;padding:8px 10px;margin-top:10px;font-size:11px;line-height:1.55}
+.sheet .terms p{padding-left:0}
+.sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+.sheet .dt th,.sheet .dt td{border:1px solid #9AA0AA;padding:6px 7px;vertical-align:middle;word-break:break-all;text-align:left}
+.sheet .dt th{background:#F1F2F4;font-weight:700;width:22%;text-align:center;word-break:keep-all}
+.sheet .dt td.pre{white-space:pre-wrap}
+.sheet .sign-t th{width:22%;text-align:center;font-weight:800;border-top:1px solid #9AA0AA;border-bottom:1px solid #9AA0AA;padding:6px}
+.sheet .sign-t td{border-top:1px solid #9AA0AA;border-bottom:1px solid #9AA0AA;padding:6px;height:60px}
+.sheet .blank{display:inline-block;border-bottom:1px solid #111;height:1em;vertical-align:baseline}
+.sheet .sig-img{height:52px;width:auto;vertical-align:middle;margin-left:8px}
+.sheet .sig-wait{color:#9AA0AA;margin-left:8px}
+.stamp{font-size:10.5px;color:#666;text-align:center;padding:8px 4px;word-break:break-all}
+
+/* ───── 관리자 화면 ───── */
+.ct-app.admin .ct-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:720px){.ct-app.admin .ct-grid{grid-template-columns:1fr}}
+.ct-list{width:100%;border-collapse:collapse;font-size:.9rem}
+.ct-list th,.ct-list td{padding:11px 10px;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap}
+.ct-list th{font-size:.78rem;color:var(--muted)}
+.ct-badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.76rem;font-weight:800;background:var(--paper-deep);color:var(--muted)}
+.ct-badge.signed{background:rgba(46,107,84,.12);color:var(--green)}
+.ct-linkbox{display:flex;gap:8px;margin-top:10px}
+.ct-linkbox input{flex:1;padding:11px;border:1px solid var(--rule);border-radius:9px;font-size:.85rem;background:var(--paper-deep)}
+.ct-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+
+/* ───── 인쇄 / PDF 저장 ───── */
+@media print{
+  @page{size:A4;margin:14mm}
+  header.site,footer.site,.ct-bar,.no-print,.calc-fab,.re-fab{display:none !important}
+  body{background:#fff}
+  .ct-app{max-width:none;padding:0}
+  .ct-docs{max-height:none;overflow:visible;border:0;padding:0;background:none}
+  .sheet{border:0;padding:0;margin:0;font-size:10.5pt;page-break-after:always;break-after:page}
+  .sheet .terms{font-size:8.5pt}
+  .sheet:last-of-type{page-break-after:auto;break-after:auto}
+}
+
+/* 사이트 공통 section 여백·구분선은 계약 화면에서 쓰지 않습니다 */
+.ct-app section{padding:0;border:0}
+.ct-bar,.ct-pad{-webkit-user-select:none;user-select:none}
+.ct-app [hidden]{display:none !important}
+.sheet .dt th{overflow-wrap:anywhere}
+@media screen and (max-width:480px){.sheet{padding:18px 12px;font-size:11.5px}.sheet .dt th,.sheet .dt td{padding:5px 4px}.sheet .dt th{width:24%;font-size:10.5px}}

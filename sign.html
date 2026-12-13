@@ -1,0 +1,438 @@
+---
+layout: default
+title: 전자계약 서명
+permalink: /sign/
+sitemap: false
+noindex: true
+app: true
+extra_css: /assets/css/contract.css
+description: 회계법인 창천 전자계약 서명 페이지입니다.
+---
+<div class="ct-app client" id="ct-app">
+  <div class="ct-brand no-print">회계법인 창천 · 전자계약</div>
+
+  <div id="ct-loading" class="ct-msg no-print">계약 정보를 불러오는 중입니다.</div>
+  <div id="ct-error" class="ct-msg no-print" hidden></div>
+
+  <form id="ct-form" novalidate hidden autocomplete="on">
+    <div class="ct-prog no-print" id="ct-prog"></div>
+
+    <!-- 0. 안내 -->
+    <section data-step="intro">
+      <h1>세무대리 계약 체결</h1>
+      <p class="ct-sub">아래 조건을 확인하신 뒤 정보를 입력하고 서명하시면 계약이 완료됩니다. 3분 정도 걸립니다.</p>
+      <div class="ct-card">
+        <dl class="ct-terms">
+          <dt>수임인</dt><dd>회계법인 창천 (손슬기 회계사)</dd>
+          <dt>업무</dt><dd id="t-type"></dd>
+          <dt>월 보수</dt><dd id="t-fee"></dd>
+          <dt>지급일</dt><dd id="t-day"></dd>
+          <dt>계약기간</dt><dd>계약일로부터 1년 (자동 연장)</dd>
+        </dl>
+      </div>
+      <div class="ct-card">
+        <h2>준비하실 것</h2>
+        <p class="ct-sub" style="margin:6px 0 0">사업자등록번호, 자동이체를 신청하실 경우 출금 계좌번호. 홈택스 정보 등 나머지는 나중에 알려주셔도 됩니다.</p>
+      </div>
+    </section>
+
+    <!-- 1. 사업자 정보 -->
+    <section data-step="info" hidden>
+      <div class="ct-stepno">1단계</div>
+      <h1>사업자 정보</h1>
+      <p class="ct-sub">계약서의 위임인(갑) 란에 들어갈 내용입니다.</p>
+      <div class="ct-f"><label for="f-company">회사명(상호)<span class="req">*</span></label>
+        <input id="f-company" data-k="company" maxlength="60" required autocomplete="organization"><div class="err">회사명을 입력해 주세요.</div></div>
+      <div class="ct-f"><label for="f-ceo">대표자명<span class="req">*</span></label>
+        <input id="f-ceo" data-k="ceo" maxlength="30" required autocomplete="name"><div class="err">대표자명을 입력해 주세요.</div></div>
+      <div class="ct-f"><label for="f-bizno">사업자등록번호<span class="req">*</span></label>
+        <input id="f-bizno" data-k="bizno" data-num="biz" data-len="10" required placeholder="숫자 10자리"><div class="err">사업자등록번호 숫자 10자리를 입력해 주세요.</div></div>
+      <div class="ct-f"><label for="f-phone">휴대폰 번호<span class="req">*</span></label>
+        <input id="f-phone" data-k="phone" data-num="phone" data-min="9" required placeholder="숫자만 입력" autocomplete="tel"><div class="err">연락처를 숫자로 입력해 주세요.</div></div>
+      <div class="ct-f"><label for="f-address">사업장 주소<span class="req">*</span></label>
+        <input id="f-address" data-k="address" maxlength="150" required autocomplete="street-address"><div class="err">주소를 입력해 주세요.</div></div>
+      <div class="ct-f"><label for="f-email">이메일<span class="opt">(선택)</span></label>
+        <input id="f-email" data-k="email" type="email" maxlength="80" inputmode="email" autocomplete="email" placeholder="계약서 사본을 받으실 주소"><div class="err">이메일 형식을 확인해 주세요.</div></div>
+      <div class="ct-f"><label for="f-corpno">법인등록번호<span class="opt">(선택, 법인만)</span></label>
+        <input id="f-corpno" data-k="corpno" data-num="corp" placeholder="숫자 13자리"><div class="hint">개인사업자는 비워 두셔도 됩니다.</div></div>
+    </section>
+
+    <!-- 2. 보수 지급방법 -->
+    <section data-step="pay" hidden>
+      <div class="ct-stepno">2단계</div>
+      <h1>보수 지급방법</h1>
+      <p class="ct-sub" id="pay-sub"></p>
+      <div class="ct-seg" id="pay-seg">
+        <label><input type="radio" name="payMethod" value="cms"><span>자동이체(CMS)<small>매월 자동 출금</small></span></label>
+        <label><input type="radio" name="payMethod" value="transfer"><span>계좌이체<small>매월 직접 송금</small></span></label>
+      </div>
+
+      <div id="pay-cms" hidden>
+        <div class="ct-f"><label for="f-bank">출금 은행<span class="req">*</span></label>
+          <select id="f-bank" data-k="bank" data-req-cms><option value="">은행 선택</option></select><div class="err">은행을 선택해 주세요.</div></div>
+        <div class="ct-f"><label for="f-account">출금 계좌번호<span class="req">*</span></label>
+          <input id="f-account" data-k="account" data-num="digits" data-max="20" data-min="8" data-req-cms placeholder="숫자만 입력 (- 없이)"><div class="err">계좌번호를 숫자로 입력해 주세요.</div>
+          <div class="hint">휴대폰번호로 만든 평생계좌번호는 이용할 수 없습니다.</div></div>
+        <label style="font-size:.84rem;font-weight:700;display:block;margin-bottom:6px">예금주 구분<span style="color:var(--inju)">*</span></label>
+        <div class="ct-seg">
+          <label><input type="radio" name="holderType" value="person" checked><span>개인</span></label>
+          <label><input type="radio" name="holderType" value="corp"><span>법인</span></label>
+        </div>
+        <div class="ct-f"><label for="f-holder">예금주명<span class="req">*</span></label>
+          <input id="f-holder" data-k="holder" maxlength="60" data-req-cms><div class="err">예금주명을 입력해 주세요.</div></div>
+        <div class="ct-f"><label for="f-holderIdno" id="l-holderIdno">예금주 생년월일 6자리<span class="req">*</span></label>
+          <input id="f-holderIdno" data-k="holderIdno" data-num="digits" data-max="6" data-len="6" data-req-cms placeholder="예: 850101"><div class="err" id="e-holderIdno">생년월일 숫자 6자리를 입력해 주세요.</div></div>
+        <label class="ct-check" style="border-top:1px solid var(--rule)"><input type="checkbox" id="f-holderSame" checked>
+          <span>예금주가 대표자 본인(또는 계약 법인)입니다<small>다른 사람의 계좌라면 체크를 풀어 주세요. 예금주 서명을 한 번 더 받습니다.</small></span></label>
+      </div>
+
+      <div id="pay-transfer" class="ct-card" hidden>
+        <h2>입금 계좌</h2>
+        <p class="ct-sub" id="pay-bank" style="margin:6px 0 0"></p>
+      </div>
+    </section>
+
+    <!-- 3. 추가 정보 -->
+    <section data-step="extra" hidden>
+      <div class="ct-stepno">3단계</div>
+      <h1>추가 정보 <span style="font-size:.9rem;color:var(--muted);font-weight:600">(모두 선택)</span></h1>
+      <p class="ct-sub">지금 모르시면 비워 두고 넘어가셔도 됩니다. 나중에 담당자에게 알려주시면 됩니다.</p>
+
+      <div id="extra-ins" class="ct-card" hidden>
+        <h2>고용·산재보험 사무위탁</h2>
+        <p class="ct-sub" style="margin:4px 0 12px">4대보험 신고 대행을 위한 위탁서에 들어갈 내용입니다.</p>
+        <div class="ct-row">
+          <div class="ct-f"><label for="f-insWorkers">상시 근로자 수</label><input id="f-insWorkers" data-k="insWorkers" data-num="digits" data-max="5" placeholder="숫자만"></div>
+          <div class="ct-f"><label for="f-insBizKind">사업의 종류</label><input id="f-insBizKind" data-k="insBizKind" maxlength="40" placeholder="예: 도소매업"></div>
+        </div>
+        <div class="ct-f"><label for="f-insMgmtNo">사업장관리번호</label><input id="f-insMgmtNo" data-k="insMgmtNo" data-num="digits" data-max="11" placeholder="숫자 11자리 (아시는 경우)"></div>
+        <div class="ct-f" style="margin-bottom:0"><label for="f-insStart">사무처리 시작 예정일</label><input id="f-insStart" data-k="insStart" type="date"></div>
+      </div>
+
+      <div class="ct-card">
+        <h2>기존 세무대리인</h2>
+        <div class="ct-row" style="margin-top:10px">
+          <div class="ct-f"><label for="f-prevAgent">사무소명</label><input id="f-prevAgent" data-k="prevAgent" maxlength="40"></div>
+          <div class="ct-f"><label for="f-prevAgentTel">연락처</label><input id="f-prevAgentTel" data-k="prevAgentTel" data-num="phone" placeholder="숫자만"></div>
+        </div>
+      </div>
+
+      <div class="ct-card">
+        <h2>홈택스 <span style="font-size:.8rem;color:var(--muted);font-weight:600">카드매입 조회용</span></h2>
+        <div class="ct-row" style="margin-top:10px">
+          <div class="ct-f"><label for="f-hometaxId">아이디</label><input id="f-hometaxId" data-k="hometaxId" maxlength="40" autocomplete="off" autocapitalize="off"></div>
+          <div class="ct-f"><label for="f-hometaxPw">비밀번호</label><input id="f-hometaxPw" data-k="hometaxPw" data-secret maxlength="40" autocomplete="off" autocapitalize="off"></div>
+        </div>
+        <h2 style="margin-top:6px">여신금융협회 <span style="font-size:.8rem;color:var(--muted);font-weight:600">카드매출 조회용</span></h2>
+        <div class="ct-row" style="margin-top:10px">
+          <div class="ct-f"><label for="f-cardId">아이디</label><input id="f-cardId" data-k="cardId" maxlength="40" autocomplete="off" autocapitalize="off"></div>
+          <div class="ct-f"><label for="f-cardPw">비밀번호</label><input id="f-cardPw" data-k="cardPw" data-secret maxlength="40" autocomplete="off" autocapitalize="off"></div>
+        </div>
+        <p class="hint" style="font-size:.78rem;color:var(--muted)">입력하신 내용은 담당 회계사만 볼 수 있습니다.</p>
+      </div>
+
+      <div class="ct-f"><label for="f-request">요청사항</label><textarea id="f-request" data-k="request" maxlength="1000" placeholder="전달하실 내용이 있으면 적어 주세요."></textarea></div>
+    </section>
+
+    <!-- 4. 서류 확인 및 동의 -->
+    <section data-step="review" hidden>
+      <div class="ct-stepno">4단계</div>
+      <h1>서류 확인</h1>
+      <p class="ct-sub">입력하신 내용으로 작성된 서류입니다. 스크롤해서 확인해 주세요.</p>
+      <div class="ct-docs" id="review-docs"></div>
+      <div class="ct-card" id="agree-box">
+        <label class="ct-check all"><input type="checkbox" id="agree-all"><span>전체 동의</span></label>
+        <label class="ct-check"><input type="checkbox" data-agree="contract"><span>[필수] 세무대리 계약서 내용을 확인했으며 이에 동의합니다</span></label>
+        <label class="ct-check" data-only="cms"><input type="checkbox" data-agree="cms"><span>[필수] CMS 출금이체 신청 및 약관 동의<small>출금이체 약관, 개인정보 수집·이용, 개인정보 취급 위탁, 문자(SMS) 발송, 금융거래정보 제공</small></span></label>
+        <label class="ct-check" data-only="ins"><input type="checkbox" data-agree="ins"><span>[필수] 고용·산재보험 사무위탁 및 정보 제공 동의</span></label>
+        <label class="ct-check"><input type="checkbox" data-agree="privacy"><span>[필수] 계약 체결·이행을 위한 개인정보 수집·이용 동의<small>항목: 입력하신 사업자·연락처·계좌 정보 / 보유: 계약 종료 후 5년</small></span></label>
+      </div>
+    </section>
+
+    <!-- 5. 서명 -->
+    <section data-step="sign" hidden>
+      <div class="ct-stepno">5단계</div>
+      <h1>서명</h1>
+      <p class="ct-sub" id="sign-sub"></p>
+      <label style="font-size:.84rem;font-weight:700;display:block;margin-bottom:6px" id="sign-main-label"></label>
+      <div class="ct-pad" id="pad-main-wrap"><canvas id="pad-main" aria-label="서명 입력란"></canvas><div class="ph">여기에 손가락으로 서명해 주세요</div></div>
+      <div class="ct-pad-tools"><span>정자로 이름을 쓰셔도 됩니다</span><button type="button" class="ct-link" data-clear="main">다시 쓰기</button></div>
+      <div id="sign-holder" hidden>
+        <label style="font-size:.84rem;font-weight:700;display:block;margin-bottom:6px" id="sign-holder-label"></label>
+        <div class="ct-pad" id="pad-holder-wrap"><canvas id="pad-holder" aria-label="예금주 서명 입력란"></canvas><div class="ph">예금주 서명</div></div>
+        <div class="ct-pad-tools"><span>출금 계좌 예금주의 동의 서명입니다</span><button type="button" class="ct-link" data-clear="holder">다시 쓰기</button></div>
+      </div>
+    </section>
+
+    <div class="ct-bar no-print">
+      <div style="max-width:604px;margin:0 auto"><p class="ct-alert" id="ct-alert" role="alert"></p></div>
+      <div class="ct-bar-in">
+        <button type="button" class="ct-btn ghost" id="btn-prev" hidden>이전</button>
+        <button type="submit" class="ct-btn" id="btn-next">시작하기</button>
+      </div>
+    </div>
+  </form>
+
+  <!-- 완료 -->
+  <div id="ct-done" hidden>
+    <div class="no-print">
+      <div class="ct-done-ico">✓</div>
+      <h1>계약이 완료되었습니다</h1>
+      <p class="ct-sub">서명하신 서류는 담당 회계사에게 전달되었습니다. 아래 버튼으로 사본을 저장해 두세요. 이 화면을 닫으면 다시 볼 수 없습니다.</p>
+      <button type="button" class="ct-btn" style="width:100%;margin-bottom:18px" onclick="window.print()">사본 저장 / 인쇄 (PDF)</button>
+    </div>
+    <div class="ct-docs full" id="done-docs"></div>
+  </div>
+</div>
+
+{% include firebase-init.html %}
+<script type="module">
+import { renderDocs, bindNumeric, createSignPad, BANKS, TYPE_LABEL, DOC_VERSION, digits, won, sha256, canonical, usesCms, usesIns, dateK }
+  from "{{ '/assets/js/contract-docs.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}";
+
+const $ = (id) => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+const token = (qs.get('c') || '').trim();
+const DEMO = qs.get('demo') === '1';
+const form = $('ct-form');
+const fail = (msg) => { $('ct-loading').hidden = true; form.hidden = true; $('ct-error').hidden = false; $('ct-error').innerHTML = msg; };
+const CONTACT = '담당자(손슬기 회계사, 010-4353-2560)에게 문의해 주세요.';
+
+let C = null;      // 계약 조건
+let fb = null;     // Firestore 핸들
+let pads = {};
+
+/* ───── 계약 불러오기 ───── */
+if (DEMO) {
+  C = { status: 'sent', type: 'bookkeeping', fee: 150000, payDay: 26, docs: { cms: true, insurance: true },
+        bank: { holder: '회계법인창천', name: '(예시)은행', account: '000-000-000000' }, clientName: '' };
+  start();
+} else if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) {
+  fail('유효하지 않은 주소입니다. 전달받으신 링크를 다시 확인해 주세요.');
+} else if (!window.CCRND_FB_READY) {
+  fail('전자계약 기능이 아직 설정되지 않았습니다. ' + CONTACT);
+} else {
+  try {
+    const V = '10.12.0';
+    const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+    const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+    const db = fs.getFirestore(initializeApp(window.CCRND_FB));
+    fb = { db, fs };
+    const snap = await fs.getDoc(fs.doc(db, 'contracts', token));
+    if (!snap.exists()) fail('계약 정보를 찾을 수 없습니다. 링크가 만료되었거나 삭제되었을 수 있습니다. ' + CONTACT);
+    else {
+      C = snap.data();
+      if (C.status === 'signed') fail('<b>이미 서명이 완료된 계약입니다.</b><br>사본이 필요하시면 ' + CONTACT);
+      else start();
+    }
+  } catch (e) {
+    fail('계약 정보를 불러오지 못했습니다. 네트워크 상태를 확인하고 다시 열어 주세요.');
+  }
+}
+
+/* ───── 화면 구성 ───── */
+function start() {
+  const hasCms = !!(C.docs && C.docs.cms);
+  const hasIns = usesIns(C);
+  const steps = ['intro', 'info', 'pay', 'extra', 'review', 'sign'];
+  let idx = 0;
+  const DRAFT_KEY = 'ccrnd-sign-' + (DEMO ? 'demo' : token);
+
+  $('t-type').textContent = '세무대리 (' + (TYPE_LABEL[C.type] || '기장대리') + ')';
+  $('t-fee').textContent = won(C.fee) + '원 (부가세 별도)';
+  $('t-day').textContent = '매월 ' + C.payDay + '일';
+  $('f-bank').insertAdjacentHTML('beforeend', BANKS.map((b) => `<option>${b}</option>`).join(''));
+  $('extra-ins').hidden = !hasIns;
+  $('pay-sub').textContent = `월 ${won(C.fee)}원(부가세 별도)을 매월 ${C.payDay}일에 지급하는 방법을 선택해 주세요.`;
+  const b = C.bank || {};
+  $('pay-bank').textContent = b.account ? `${b.name || ''} ${b.account} (예금주 ${b.holder || ''})` : '입금 계좌는 담당자가 따로 안내해 드립니다.';
+  if (!hasCms) { $('pay-seg').hidden = true; form.elements.payMethod.value = 'transfer'; }
+  else form.elements.payMethod.value = 'cms';
+  if (C.clientName) $('f-company').value = C.clientName;
+  $('ct-prog').innerHTML = steps.slice(1).map(() => '<i></i>').join('');
+
+  restoreDraft();
+  bindNumeric(form);
+  syncPay(); syncHolder(false);
+
+  form.addEventListener('change', (e) => {
+    if (e.target.name === 'payMethod') syncPay();
+    if (e.target.name === 'holderType') syncHolder(true);
+    if (e.target.id === 'agree-all') agreeBoxes().forEach((c) => { c.checked = e.target.checked; });
+    else if (e.target.dataset.agree) $('agree-all').checked = agreeBoxes().every((c) => c.checked);
+  });
+  form.addEventListener('input', (e) => {
+    const w = e.target.closest('.ct-f'); if (w) w.classList.remove('bad');
+    $('ct-alert').textContent = '';
+    saveDraft();
+  });
+  form.querySelectorAll('[data-clear]').forEach((btn) => btn.addEventListener('click', () => {
+    const k = btn.dataset.clear; pads[k].clear();
+  }));
+  $('btn-prev').addEventListener('click', () => go(idx - 1));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validate(steps[idx])) return;
+    if (steps[idx] === 'sign') return submit();
+    go(idx + 1);
+  });
+
+  $('ct-loading').hidden = true; form.hidden = false;
+  go(0);
+
+  function agreeBoxes() { return [...form.querySelectorAll('[data-agree]')].filter((c) => !c.closest('label').hidden); }
+  function val() {
+    const f = {};
+    form.querySelectorAll('[data-k]').forEach((el) => { f[el.dataset.k] = el.value.trim(); });
+    ['bizno', 'corpno', 'phone', 'prevAgentTel', 'account', 'holderIdno', 'insMgmtNo', 'insWorkers'].forEach((k) => { f[k] = digits(f[k]); });
+    f.payMethod = form.elements.payMethod.value;
+    f.holderType = form.elements.holderType.value;
+    f.holderSame = $('f-holderSame').checked;
+    if (f.payMethod !== 'cms' || !hasCms) { f.payMethod = 'transfer'; ['bank', 'account', 'holder', 'holderIdno'].forEach((k) => { f[k] = ''; }); f.holderSame = true; }
+    if (!hasIns) ['insMgmtNo', 'insWorkers', 'insBizKind', 'insStart'].forEach((k) => { f[k] = ''; });
+    return f;
+  }
+
+  function syncPay() {
+    const m = form.elements.payMethod.value;
+    $('pay-cms').hidden = m !== 'cms';
+    $('pay-transfer').hidden = m !== 'transfer';
+  }
+  // 예금주 구분에 따라 이름·식별번호 입력란을 맞추고, 이미 입력한 값으로 미리 채웁니다.
+  function syncHolder(userChanged) {
+    const corp = form.elements.holderType.value === 'corp';
+    const id = $('f-holderIdno');
+    $('l-holderIdno').innerHTML = (corp ? '예금주 사업자등록번호' : '예금주 생년월일 6자리') + '<span class="req">*</span>';
+    $('e-holderIdno').textContent = corp ? '사업자등록번호 숫자 10자리를 입력해 주세요.' : '생년월일 숫자 6자리를 입력해 주세요.';
+    id.dataset.num = corp ? 'biz' : 'digits';
+    id.dataset.len = corp ? '10' : '6';
+    id.placeholder = corp ? '숫자 10자리' : '예: 850101';
+    if (userChanged) {
+      id.closest('.ct-f').classList.remove('bad'); $('f-holder').closest('.ct-f').classList.remove('bad');
+      id.value = corp ? $('f-bizno').value : '';
+      $('f-holder').value = corp ? $('f-company').value : $('f-ceo').value;
+      id.dispatchEvent(new Event('blur'));
+    }
+  }
+
+  function go(n) {
+    idx = Math.max(0, Math.min(steps.length - 1, n));
+    const s = steps[idx];
+    form.querySelectorAll('section[data-step]').forEach((el) => { el.hidden = el.dataset.step !== s; });
+    [...$('ct-prog').children].forEach((el, i) => el.classList.toggle('on', i < idx));
+    $('ct-prog').style.visibility = idx ? 'visible' : 'hidden';
+    $('btn-prev').hidden = idx === 0;
+    $('btn-next').textContent = s === 'intro' ? '시작하기' : s === 'sign' ? '서명하고 계약 완료' : s === 'review' ? '동의하고 서명하기' : '다음';
+    $('ct-alert').textContent = '';
+    if (s === 'pay' && !$('f-holder').value) $('f-holder').value = form.elements.holderType.value === 'corp' ? $('f-company').value : $('f-ceo').value;
+    if (s === 'review') {
+      const f = val();
+      $('review-docs').innerHTML = renderDocs(C, f, {}, {});
+      form.querySelector('[data-only="cms"]').hidden = !usesCms(C, f);
+      form.querySelector('[data-only="ins"]').hidden = !hasIns;
+      $('agree-all').checked = agreeBoxes().every((c) => c.checked);
+    }
+    if (s === 'sign') {
+      const f = val();
+      const n = 1 + 1 + (usesCms(C, f) ? 1 : 0) + (hasIns ? 1 : 0);
+      $('sign-sub').textContent = `한 번의 서명이 서류 ${n}종(계약서, 기초자료${usesCms(C, f) ? ', CMS 출금이체신청서' : ''}${hasIns ? ', 보험사무 위탁서' : ''})에 함께 들어갑니다.`;
+      $('sign-main-label').textContent = `대표자 ${f.ceo} 서명`;
+      const needHolder = usesCms(C, f) && !f.holderSame;
+      $('sign-holder').hidden = !needHolder;
+      $('sign-holder-label').textContent = `예금주 ${f.holder} 서명`;
+      ['main', 'holder'].forEach((k) => {
+        if (!pads[k]) {
+          pads[k] = createSignPad($('pad-' + k));
+          pads[k].onChange((d) => { $('pad-' + k + '-wrap').classList.toggle('dirty', d); $('ct-alert').textContent = ''; });
+        } else pads[k].resize();
+      });
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function validate(s) {
+    const sec = form.querySelector(`section[data-step="${s}"]`);
+    let first = null;
+    const bad = (el, msg) => { const w = el.closest('.ct-f'); if (w) w.classList.add('bad'); if (!first) first = { el, msg }; };
+    sec.querySelectorAll('.ct-f').forEach((w) => w.classList.remove('bad'));
+    if (s === 'info' || (s === 'pay' && form.elements.payMethod.value === 'cms')) {
+      sec.querySelectorAll('input, select').forEach((el) => {
+        if (el.type === 'radio' || el.type === 'checkbox') return;
+        const need = el.required || el.hasAttribute('data-req-cms');
+        const v = el.value.trim(), d = digits(v);
+        if (need && !v) return bad(el);
+        if (!v) return;
+        if (el.dataset.len && d.length !== Number(el.dataset.len)) return bad(el);
+        if (el.dataset.min && d.length < Number(el.dataset.min)) return bad(el);
+        if (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return bad(el);
+      });
+    }
+    if (s === 'review' && !agreeBoxes().every((c) => c.checked)) {
+      $('ct-alert').textContent = '필수 항목에 모두 동의해 주세요.'; return false;
+    }
+    if (s === 'sign') {
+      if (pads.main.isEmpty()) { $('ct-alert').textContent = '서명란에 서명해 주세요.'; return false; }
+      if (!$('sign-holder').hidden && pads.holder.isEmpty()) { $('ct-alert').textContent = '예금주 서명란에도 서명해 주세요.'; return false; }
+    }
+    if (first) {
+      $('ct-alert').textContent = '표시된 항목을 확인해 주세요.';
+      first.el.focus({ preventScroll: true });
+      first.el.closest('.ct-f').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return false;
+    }
+    return true;
+  }
+
+  /* 입력 중 새로고침해도 내용이 남도록 기기에 임시 저장 (비밀번호 제외) */
+  function saveDraft() {
+    try {
+      const d = {};
+      form.querySelectorAll('[data-k]').forEach((el) => { if (!el.hasAttribute('data-secret')) d[el.dataset.k] = el.value; });
+      d._pay = form.elements.payMethod.value; d._ht = form.elements.holderType.value; d._same = $('f-holderSame').checked;
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+    } catch (_) {}
+  }
+  function restoreDraft() {
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if (!d) return;
+      form.querySelectorAll('[data-k]').forEach((el) => { if (d[el.dataset.k] != null && !el.hasAttribute('data-secret')) el.value = d[el.dataset.k]; });
+      if (hasCms && d._pay) form.elements.payMethod.value = d._pay;
+      if (d._ht) form.elements.holderType.value = d._ht;
+      if (d._same === false) $('f-holderSame').checked = false;
+    } catch (_) {}
+  }
+
+  async function submit() {
+    const btn = $('btn-next');
+    btn.disabled = true; btn.textContent = '전송 중입니다';
+    const f = val();
+    const sigs = { main: pads.main.toDataURL() };
+    if (!$('sign-holder').hidden) sigs.holder = pads.holder.toDataURL();
+    const terms = { type: C.type, fee: C.fee, payDay: C.payDay, docs: C.docs || {}, bank: C.bank || {} };
+    const now = new Date();
+    try {
+      const hash = await sha256(canonical(terms, f));
+      const agree = {}; agreeBoxes().forEach((c) => { agree[c.dataset.agree] = true; });
+      if (!DEMO) {
+        const { db, fs } = fb;
+        const batch = fs.writeBatch(db);
+        batch.set(fs.doc(db, 'contract_submissions', token), {
+          v: DOC_VERSION, created: fs.serverTimestamp(), signedAtClient: now.toISOString(),
+          terms, form: f, sigs, agree, hash, ua: navigator.userAgent.slice(0, 300)
+        });
+        batch.update(fs.doc(db, 'contracts', token), { status: 'signed', signedAt: fs.serverTimestamp(), clientName: f.company.slice(0, 60) });
+        await batch.commit();
+      }
+      try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+      const p = (n) => String(n).padStart(2, '0');
+      const stamp = `전자서명 완료 ${dateK(now)} ${p(now.getHours())}:${p(now.getMinutes())} · 문서번호 ${DEMO ? 'DEMO' : token.slice(0, 8)} · 확인값 ${hash}`;
+      $('done-docs').innerHTML = renderDocs(C, f, sigs, { date: now, stamp });
+      form.hidden = true; $('ct-done').hidden = false;
+      window.scrollTo(0, 0);
+    } catch (e) {
+      btn.disabled = false; btn.textContent = '서명하고 계약 완료';
+      $('ct-alert').textContent = '전송하지 못했습니다. 네트워크를 확인하고 다시 눌러 주세요. 계속 안 되면 담당자에게 알려 주세요.';
+    }
+  }
+}
+</script>
