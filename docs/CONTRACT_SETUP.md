@@ -37,7 +37,7 @@ Claude Code 세션에서 "월 15만원 기장 계약서 링크 만들어줘"처�
   PDF에는 홈택스 등 비밀번호를 표시하지 않습니다(관리자 화면에서만 확인).
 - CMS 출금이체신청서는 원본 한글 양식의 표 구조(행·열·병합·칸 비율)와 문구를 그대로 옮겼습니다.
   은행 선택지도 양식의 체크 항목과 같게 맞췄습니다(`assets/js/contract-docs.js` 의 `CMS_BANKS`).
-- PDF 생성 라이브러리(html2canvas, jsPDF)는 `assets/js/vendor/` 에 포함되어 있습니다.
+- PDF 생성 라이브러리(html2canvas, jsPDF)는 `assets/js/lib/` 에 포함되어 있습니다.
 
 ## 월간 점검
 `python3 scripts/contract_link.py --selftest` 가 링크 생성, 서명 저장, 외부 열람 차단을 실제 서버에서 확인합니다.

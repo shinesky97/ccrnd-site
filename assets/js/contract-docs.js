@@ -181,8 +181,8 @@ function loadScript(src) {
   return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(el); });
 }
 export async function makePdf(html, base) {
-  if (!window.html2canvas) await loadScript(base + 'assets/js/vendor/html2canvas.min.js');
-  if (!window.jspdf) await loadScript(base + 'assets/js/vendor/jspdf.umd.min.js');
+  if (!window.html2canvas) await loadScript(base + 'assets/js/lib/html2canvas.min.js');
+  if (!window.jspdf) await loadScript(base + 'assets/js/lib/jspdf.umd.min.js');
   const host = document.createElement('div');
   host.className = 'pdf-host';
   host.innerHTML = html;
