@@ -34,6 +34,11 @@ description: 회계법인 창천 전자계약 서명 페이지입니다.
         <h2>준비하실 것</h2>
         <p class="ct-sub" style="margin:6px 0 0">사업자등록번호, 자동이체를 신청하실 경우 출금 계좌번호. 홈택스 정보 등 나머지는 나중에 알려주셔도 됩니다.</p>
       </div>
+      <div class="ct-card">
+        <h2>종이로 작성하고 싶으신가요?</h2>
+        <p class="ct-sub" style="margin:6px 0 10px">빈 양식을 내려받아 출력한 뒤 손으로 작성하셔도 됩니다.</p>
+        <button type="button" class="ct-btn sm ghost" id="btn-blank" style="width:100%;flex:none">빈 양식 보기 / 내려받기</button>
+      </div>
     </section>
 
     <!-- 1. 사업자 정보 -->
@@ -42,19 +47,19 @@ description: 회계법인 창천 전자계약 서명 페이지입니다.
       <h1>사업자 정보</h1>
       <p class="ct-sub">계약서의 위임인(갑) 란에 들어갈 내용입니다.</p>
       <div class="ct-f"><label for="f-company">회사명(상호)<span class="req">*</span></label>
-        <input id="f-company" data-k="company" maxlength="60" required autocomplete="organization"><div class="err">회사명을 입력해 주세요.</div></div>
+        <input id="f-company" data-k="company" maxlength="60" required autocomplete="organization"><div class="err">회사명을 입력해 주세요.</div><div class="hint">사업자등록증에 적힌 상호 그대로 적어 주세요.</div></div>
       <div class="ct-f"><label for="f-ceo">대표자명<span class="req">*</span></label>
-        <input id="f-ceo" data-k="ceo" maxlength="30" required autocomplete="name"><div class="err">대표자명을 입력해 주세요.</div></div>
+        <input id="f-ceo" data-k="ceo" maxlength="30" required autocomplete="name"><div class="err">대표자명을 입력해 주세요.</div><div class="hint">사업자등록증의 대표자 성명입니다. 공동대표는 서명하실 한 분만 적어 주세요.</div></div>
       <div class="ct-f"><label for="f-bizno">사업자등록번호<span class="req">*</span></label>
-        <input id="f-bizno" data-k="bizno" data-num="biz" data-len="10" required placeholder="숫자 10자리"><div class="err">사업자등록번호 숫자 10자리를 입력해 주세요.</div></div>
+        <input id="f-bizno" data-k="bizno" data-num="biz" data-len="10" required placeholder="숫자 10자리"><div class="err">사업자등록번호 숫자 10자리를 입력해 주세요.</div><div class="hint">사업자등록증 위쪽에 있는 10자리 번호입니다. 숫자만 누르시면 됩니다.</div></div>
       <div class="ct-f"><label for="f-phone">휴대폰 번호<span class="req">*</span></label>
-        <input id="f-phone" data-k="phone" data-num="phone" data-min="9" required placeholder="숫자만 입력" autocomplete="tel"><div class="err">연락처를 숫자로 입력해 주세요.</div></div>
+        <input id="f-phone" data-k="phone" data-num="phone" data-min="9" required placeholder="숫자만 입력" autocomplete="tel"><div class="err">연락처를 숫자로 입력해 주세요.</div><div class="hint">계약과 세무 안내를 받으실 대표자 또는 담당자 번호입니다.</div></div>
       <div class="ct-f"><label for="f-address">사업장 주소<span class="req">*</span></label>
-        <input id="f-address" data-k="address" maxlength="150" required autocomplete="street-address"><div class="err">주소를 입력해 주세요.</div></div>
+        <input id="f-address" data-k="address" maxlength="150" required autocomplete="street-address"><div class="err">주소를 입력해 주세요.</div><div class="hint">사업자등록증의 사업장 소재지를 적어 주세요.</div></div>
       <div class="ct-f"><label for="f-email">이메일<span class="opt">(선택)</span></label>
-        <input id="f-email" data-k="email" type="email" maxlength="80" inputmode="email" autocomplete="email" placeholder="계약서 사본을 받으실 주소"><div class="err">이메일 형식을 확인해 주세요.</div></div>
+        <input id="f-email" data-k="email" type="email" maxlength="80" inputmode="email" autocomplete="email" placeholder="계약서 사본을 받으실 주소"><div class="err">이메일 형식을 확인해 주세요.</div><div class="hint">계약서 사본과 세무 안내를 받으실 주소입니다. 없으면 비워 두세요.</div></div>
       <div class="ct-f"><label for="f-corpno">법인등록번호<span class="opt">(선택, 법인만)</span></label>
-        <input id="f-corpno" data-k="corpno" data-num="corp" placeholder="숫자 13자리"><div class="hint">개인사업자는 비워 두셔도 됩니다.</div></div>
+        <input id="f-corpno" data-k="corpno" data-num="corp" placeholder="숫자 13자리"><div class="hint">법인 등기부등본에 있는 13자리 번호입니다. 개인사업자는 비워 두세요.</div></div>
     </section>
 
     <!-- 2. 보수 지급방법 -->
@@ -63,25 +68,26 @@ description: 회계법인 창천 전자계약 서명 페이지입니다.
       <h1>보수 지급방법</h1>
       <p class="ct-sub" id="pay-sub"></p>
       <div class="ct-seg" id="pay-seg">
-        <label><input type="radio" name="payMethod" value="cms"><span>자동이체(CMS)<small>매월 자동 출금</small></span></label>
+        <label><input type="radio" name="payMethod" value="cms"><span>자동이체(CMS)<small>지정일에 통장에서 자동 출금</small></span></label>
         <label><input type="radio" name="payMethod" value="transfer"><span>계좌이체<small>매월 직접 송금</small></span></label>
       </div>
 
       <div id="pay-cms" hidden>
         <div class="ct-f"><label for="f-bank">출금 은행<span class="req">*</span></label>
-          <select id="f-bank" data-k="bank" data-req-cms><option value="">은행 선택</option></select><div class="err">은행을 선택해 주세요.</div></div>
+          <select id="f-bank" data-k="bank" data-req-cms><option value="">은행 선택</option></select><div class="err">은행을 선택해 주세요.</div><div class="hint">기장료가 매월 자동으로 빠져나갈 통장의 은행입니다.</div></div>
         <div class="ct-f"><label for="f-account">출금 계좌번호<span class="req">*</span></label>
           <input id="f-account" data-k="account" data-num="digits" data-max="20" data-min="8" data-req-cms placeholder="숫자만 입력 (- 없이)"><div class="err">계좌번호를 숫자로 입력해 주세요.</div>
-          <div class="hint">휴대폰번호로 만든 평생계좌번호는 이용할 수 없습니다.</div></div>
+          <div class="hint">통장 계좌번호를 숫자만 적어 주세요. 휴대폰번호로 만든 평생계좌번호는 이용할 수 없습니다.</div></div>
         <label style="font-size:.84rem;font-weight:700;display:block;margin-bottom:6px">예금주 구분<span style="color:var(--inju)">*</span></label>
         <div class="ct-seg">
           <label><input type="radio" name="holderType" value="person" checked><span>개인</span></label>
           <label><input type="radio" name="holderType" value="corp"><span>법인</span></label>
         </div>
+        <div class="hint" style="font-size:.78rem;color:var(--muted);margin:-8px 0 14px">통장 명의가 대표자 등 개인이면 개인, 회사(법인) 명의면 법인을 고르세요.</div>
         <div class="ct-f"><label for="f-holder">예금주명<span class="req">*</span></label>
-          <input id="f-holder" data-k="holder" maxlength="60" data-req-cms><div class="err">예금주명을 입력해 주세요.</div></div>
+          <input id="f-holder" data-k="holder" maxlength="60" data-req-cms><div class="err">예금주명을 입력해 주세요.</div><div class="hint">통장에 적힌 예금주 이름 그대로 적어 주세요.</div></div>
         <div class="ct-f"><label for="f-holderIdno" id="l-holderIdno">예금주 생년월일 6자리<span class="req">*</span></label>
-          <input id="f-holderIdno" data-k="holderIdno" data-num="digits" data-max="6" data-len="6" data-req-cms placeholder="예: 850101"><div class="err" id="e-holderIdno">생년월일 숫자 6자리를 입력해 주세요.</div></div>
+          <input id="f-holderIdno" data-k="holderIdno" data-num="digits" data-max="6" data-len="6" data-req-cms placeholder="예: 850101"><div class="err" id="e-holderIdno">생년월일 숫자 6자리를 입력해 주세요.</div><div class="hint" id="h-holderIdno">예금주 주민등록번호 앞 6자리입니다. (1985년 1월 1일생이면 850101)</div></div>
         <label class="ct-check" style="border-top:1px solid var(--rule)"><input type="checkbox" id="f-holderSame" checked>
           <span>예금주가 대표자 본인(또는 계약 법인)입니다<small>다른 사람의 계좌라면 체크를 풀어 주세요. 예금주 서명을 한 번 더 받습니다.</small></span></label>
       </div>
@@ -102,15 +108,16 @@ description: 회계법인 창천 전자계약 서명 페이지입니다.
         <h2>고용·산재보험 사무위탁</h2>
         <p class="ct-sub" style="margin:4px 0 12px">4대보험 신고 대행을 위한 위탁서에 들어갈 내용입니다.</p>
         <div class="ct-row">
-          <div class="ct-f"><label for="f-insWorkers">상시 근로자 수</label><input id="f-insWorkers" data-k="insWorkers" data-num="digits" data-max="5" placeholder="숫자만"></div>
-          <div class="ct-f"><label for="f-insBizKind">사업의 종류</label><input id="f-insBizKind" data-k="insBizKind" maxlength="40" placeholder="예: 도소매업"></div>
+          <div class="ct-f"><label for="f-insWorkers">상시 근로자 수</label><input id="f-insWorkers" data-k="insWorkers" data-num="digits" data-max="5" placeholder="숫자만"><div class="hint">대표자 본인은 빼고, 급여를 받는 직원 수만 적어 주세요. 아르바이트와 일용직은 포함하고, 직원이 없으면 0입니다.</div></div>
+          <div class="ct-f"><label for="f-insBizKind">사업의 종류</label><input id="f-insBizKind" data-k="insBizKind" maxlength="40" placeholder="예: 도소매업"><div class="hint">사업자등록증의 업태와 종목을 적어 주세요.</div></div>
         </div>
-        <div class="ct-f"><label for="f-insMgmtNo">사업장관리번호</label><input id="f-insMgmtNo" data-k="insMgmtNo" data-num="digits" data-max="11" placeholder="숫자 11자리 (아시는 경우)"></div>
-        <div class="ct-f" style="margin-bottom:0"><label for="f-insStart">사무처리 시작 예정일</label><input id="f-insStart" data-k="insStart" type="date"></div>
+        <div class="ct-f"><label for="f-insMgmtNo">사업장관리번호</label><input id="f-insMgmtNo" data-k="insMgmtNo" data-num="digits" data-max="11" placeholder="숫자 11자리 (아시는 경우)"><div class="hint">4대보험 고지서에 적힌 11자리 번호입니다. 처음 가입하시거나 모르시면 비워 두세요.</div></div>
+        <div class="ct-f" style="margin-bottom:0"><label for="f-insStart">사무처리 시작 예정일</label><input id="f-insStart" data-k="insStart" type="date"><div class="hint">보험 신고 대행을 시작할 날짜입니다. 정해지지 않았으면 비워 두세요.</div></div>
       </div>
 
       <div class="ct-card">
         <h2>기존 세무대리인</h2>
+        <p class="ct-sub" style="margin:4px 0 0">지금까지 기장을 맡기신 세무사·회계사 사무소입니다. 자료를 넘겨받을 때 필요하며, 없으면 비워 두세요.</p>
         <div class="ct-row" style="margin-top:10px">
           <div class="ct-f"><label for="f-prevAgent">사무소명</label><input id="f-prevAgent" data-k="prevAgent" maxlength="40"></div>
           <div class="ct-f"><label for="f-prevAgentTel">연락처</label><input id="f-prevAgentTel" data-k="prevAgentTel" data-num="phone" placeholder="숫자만"></div>
@@ -119,11 +126,13 @@ description: 회계법인 창천 전자계약 서명 페이지입니다.
 
       <div class="ct-card">
         <h2>홈택스 <span style="font-size:.8rem;color:var(--muted);font-weight:600">카드매입 조회용</span></h2>
+        <p class="ct-sub" style="margin:4px 0 0">세금계산서와 카드 사용내역을 조회하는 데 씁니다. 여기 적지 않고 담당자에게 카카오톡으로 따로 보내주셔도 됩니다.</p>
         <div class="ct-row" style="margin-top:10px">
           <div class="ct-f"><label for="f-hometaxId">아이디</label><input id="f-hometaxId" data-k="hometaxId" maxlength="40" autocomplete="off" autocapitalize="off"></div>
           <div class="ct-f"><label for="f-hometaxPw">비밀번호</label><input id="f-hometaxPw" data-k="hometaxPw" data-secret maxlength="40" autocomplete="off" autocapitalize="off"></div>
         </div>
         <h2 style="margin-top:6px">여신금융협회 <span style="font-size:.8rem;color:var(--muted);font-weight:600">카드매출 조회용</span></h2>
+        <p class="ct-sub" style="margin:4px 0 0">카드 매출을 조회하는 데 씁니다. 가입되어 있지 않으면 생략하셔도 됩니다.</p>
         <div class="ct-row" style="margin-top:10px">
           <div class="ct-f"><label for="f-cardId">아이디</label><input id="f-cardId" data-k="cardId" maxlength="40" autocomplete="off" autocapitalize="off"></div>
           <div class="ct-f"><label for="f-cardPw">비밀번호</label><input id="f-cardPw" data-k="cardPw" data-secret maxlength="40" autocomplete="off" autocapitalize="off"></div>
@@ -131,7 +140,7 @@ description: 회계법인 창천 전자계약 서명 페이지입니다.
         <p class="hint" style="font-size:.78rem;color:var(--muted)">입력하신 내용은 담당 회계사만 볼 수 있습니다.</p>
       </div>
 
-      <div class="ct-f"><label for="f-request">요청사항</label><textarea id="f-request" data-k="request" maxlength="1000" placeholder="전달하실 내용이 있으면 적어 주세요."></textarea></div>
+      <div class="ct-f"><label for="f-request">요청사항</label><textarea id="f-request" data-k="request" maxlength="1000" placeholder="전달하실 내용이 있으면 적어 주세요."></textarea><div class="hint">업무 시작 시점, 급한 신고, 연락 가능한 시간 등 미리 알려주실 내용을 자유롭게 적어 주세요.</div></div>
     </section>
 
     <!-- 4. 서류 확인 및 동의 -->
@@ -184,13 +193,32 @@ description: 회계법인 창천 전자계약 서명 페이지입니다.
     </div>
   </form>
 
+  <!-- 빈 양식(종이 작성용) -->
+  <div id="ct-blank" hidden>
+    <div class="no-print">
+      <h1>빈 양식</h1>
+      <p class="ct-sub">출력해서 작성·서명(날인)하신 뒤, 사진을 찍거나 스캔해서 담당자 카카오톡 또는 이메일로 보내 주세요. 자동이체를 신청하지 않으시면 CMS 출금이체신청서는 작성하지 않으셔도 됩니다.</p>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <button type="button" class="ct-btn" id="blank-pdf">PDF로 저장</button>
+        <button type="button" class="ct-btn ghost" style="flex:1" onclick="window.print()">바로 인쇄</button>
+      </div>
+      <button type="button" class="ct-link" id="blank-back" style="margin-bottom:12px">← 휴대폰으로 작성하기로 돌아가기</button>
+      <p class="ct-alert" id="blank-alert"></p>
+    </div>
+    <div class="ct-docs full" id="blank-docs"></div>
+  </div>
+
   <!-- 완료 -->
   <div id="ct-done" hidden>
     <div class="no-print">
       <div class="ct-done-ico">✓</div>
       <h1 id="done-title">계약이 완료되었습니다</h1>
       <p class="ct-sub"><span id="done-msg">서명하신 서류는 담당 회계사에게 전달되었습니다.</span> 아래 버튼으로 사본을 저장해 두세요. 이 화면을 닫으면 다시 볼 수 없습니다.</p>
-      <button type="button" class="ct-btn" style="width:100%;margin-bottom:18px" onclick="window.print()">사본 저장 / 인쇄 (PDF)</button>
+      <div style="display:flex;gap:8px;margin-bottom:6px">
+        <button type="button" class="ct-btn" id="done-pdf">사본 PDF 저장</button>
+        <button type="button" class="ct-btn ghost" style="flex:1" onclick="window.print()">인쇄</button>
+      </div>
+      <p class="ct-alert" id="done-alert" style="margin-bottom:12px"></p>
     </div>
     <div class="ct-docs full" id="done-docs"></div>
   </div>
@@ -198,7 +226,7 @@ description: 회계법인 창천 전자계약 서명 페이지입니다.
 
 {% include firebase-init.html %}
 <script type="module">
-import { renderDocs, bindNumeric, createSignPad, loadSealImage, BANKS, TYPE_LABEL, DOC_VERSION, digits, won, sha256, canonical, usesCms, usesIns, dateK }
+import { renderDocs, bindNumeric, createSignPad, loadSealImage, makePdf, saveBlob, BANKS, TYPE_LABEL, DOC_VERSION, digits, won, sha256, canonical, usesCms, usesIns, dateK }
   from "{{ '/assets/js/contract-docs.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}";
 
 const $ = (id) => document.getElementById(id);
@@ -214,6 +242,7 @@ let fb = null;     // Firestore 핸들
 let pads = {};
 let seal = '';   // 첨부한 도장 이미지(data URL)
 const NOTIFY = "{{ site.contract_notify_email | default: site.contact.email }}";
+const BASE = "{{ '/' | relative_url }}";
 const ADMIN_URL = "{{ '/admin/contracts/' | absolute_url }}";
 
 /* ───── 계약 불러오기 ───── */
@@ -296,6 +325,19 @@ function start() {
     } catch (_) { $('ct-alert').textContent = '이미지를 읽지 못했습니다. 다른 사진으로 다시 시도해 주세요.'; }
     e.target.value = '';
   });
+  // 빈 양식(종이 작성용)
+  const blankHtml = () => renderDocs(C, {}, {}, { blank: true });
+  $('btn-blank').addEventListener('click', () => {
+    $('blank-docs').innerHTML = blankHtml();
+    form.hidden = true; $('ct-blank').hidden = false; window.scrollTo(0, 0);
+  });
+  $('blank-back').addEventListener('click', () => { $('ct-blank').hidden = true; $('blank-docs').innerHTML = ''; form.hidden = false; window.scrollTo(0, 0); });
+  $('blank-pdf').addEventListener('click', async (e) => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = 'PDF 만드는 중'; $('blank-alert').textContent = '';
+    try { saveBlob(await makePdf(blankHtml(), BASE), '세무대리_계약서_양식.pdf'); }
+    catch (_) { $('blank-alert').textContent = 'PDF를 만들지 못했습니다. "바로 인쇄"를 이용해 주세요.'; }
+    b.disabled = false; b.textContent = 'PDF로 저장';
+  });
   $('btn-prev').addEventListener('click', () => go(idx - 1));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -341,6 +383,7 @@ function start() {
     id.dataset.num = corp ? 'biz' : 'digits';
     id.dataset.len = corp ? '10' : '6';
     id.placeholder = corp ? '숫자 10자리' : '예: 850101';
+    $('h-holderIdno').textContent = corp ? '통장 명의 법인의 사업자등록번호 10자리입니다.' : '예금주 주민등록번호 앞 6자리입니다. (1985년 1월 1일생이면 850101)';
     if (userChanged) {
       id.closest('.ct-f').classList.remove('bad'); $('f-holder').closest('.ct-f').classList.remove('bad');
       id.value = corp ? $('f-bizno').value : '';
@@ -438,23 +481,35 @@ function start() {
     } catch (_) {}
   }
 
-  // 서명 완료 알림 메일 (요약만 보냅니다. 계좌·비밀번호 등은 관리자 화면에서만 확인)
-  function notify(f, now) {
-    if (!NOTIFY) return;
+  // 서명 완료 메일: 요약 + 서명본 PDF 첨부. (홈택스 등 비밀번호는 PDF에 표시하지 않고 관리자 화면에서만 확인)
+  function summary(f, now) {
     const p = (n) => String(n).padStart(2, '0');
-    fetch('https://formsubmit.co/ajax/' + encodeURIComponent(NOTIFY), {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        _subject: `[전자계약 서명 완료] ${f.company}`, _template: 'table', _captcha: 'false',
-        '회사명': f.company, '대표자': f.ceo, '사업자등록번호': f.bizno, '연락처': f.phone, '이메일': f.email || '-',
-        '업무': TYPE_LABEL[C.type] || '', '월 보수': won(C.fee) + '원 (부가세 별도)', '지급일': '매월 ' + C.payDay + '일',
-        '지급방법': f.payMethod === 'cms' ? 'CMS 자동이체' : '계좌이체',
-        '서명 방식': form.elements.signMode.value === 'seal' ? '도장 이미지' : '직접 서명',
-        '서명 시각': `${dateK(now)} ${p(now.getHours())}:${p(now.getMinutes())}`,
-        '요청사항': f.request || '-',
-        '서류 확인·PDF 저장': ADMIN_URL
-      })
-    }).catch(() => {});
+    return {
+      _subject: `[전자계약 서명 완료] ${f.company}`, _template: 'table', _captcha: 'false',
+      '회사명': f.company, '대표자': f.ceo, '사업자등록번호': f.bizno, '연락처': f.phone, '이메일': f.email || '-',
+      '업무': TYPE_LABEL[C.type] || '', '월 보수': won(C.fee) + '원 (부가세 별도)', '지급일': '매월 ' + C.payDay + '일',
+      '지급방법': f.payMethod === 'cms' ? 'CMS 자동이체' : '계좌이체',
+      '서명 방식': form.elements.signMode.value === 'seal' ? '도장 이미지' : '직접 서명',
+      '서명 시각': `${dateK(now)} ${p(now.getHours())}:${p(now.getMinutes())}`,
+      '요청사항': f.request || '-',
+      '서류 확인': ADMIN_URL
+    };
+  }
+  async function notify(f, now, pdf) {
+    if (!NOTIFY) return;
+    const data = summary(f, now);
+    try {
+      if (!pdf) throw new Error('no pdf');
+      const fd = new FormData();
+      Object.keys(data).forEach((k) => fd.append(k, data[k]));
+      fd.append('attachment', new File([pdf], `계약서_${f.company.replace(/[\\/:*?"<>|\s]+/g, '_')}.pdf`, { type: 'application/pdf' }));
+      await fetch('https://formsubmit.co/' + encodeURIComponent(NOTIFY), { method: 'POST', body: fd, mode: 'no-cors' });
+    } catch (_) {
+      // 첨부 발송이 안 되면 요약만이라도 보냅니다
+      fetch('https://formsubmit.co/ajax/' + encodeURIComponent(NOTIFY), {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data)
+      }).catch(() => {});
+    }
   }
 
   async function submit() {
@@ -480,14 +535,22 @@ function start() {
         await batch.commit();
       }
       try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
-      if (!DEMO) notify(f, now);
+      const p = (n) => String(n).padStart(2, '0');
+      const stamp = `전자서명 완료 ${dateK(now)} ${p(now.getHours())}:${p(now.getMinutes())} · 문서번호 ${DEMO ? 'DEMO' : token.slice(0, 8)} · 확인값 ${hash}`;
+      const docHtml = renderDocs(C, f, sigs, { date: now, stamp });
+      const pdfJob = makePdf(docHtml, BASE).catch(() => null);
+      if (!DEMO) pdfJob.then((pdf) => notify(f, now, pdf));
+      $('done-pdf').onclick = async (e) => {
+        const b = e.currentTarget; b.disabled = true; b.textContent = 'PDF 만드는 중';
+        const pdf = await pdfJob;
+        if (pdf) saveBlob(pdf, `계약서_${f.company}.pdf`); else $('done-alert').textContent = 'PDF를 만들지 못했습니다. "인쇄"를 이용해 주세요.';
+        b.disabled = false; b.textContent = '사본 PDF 저장';
+      };
       if (!C.eulSign) {
         $('done-title').textContent = '서명이 접수되었습니다';
         $('done-msg').textContent = '담당 회계사가 내용을 확인한 뒤 계약이 확정되며, 확정본은 따로 보내 드립니다.';
       }
-      const p = (n) => String(n).padStart(2, '0');
-      const stamp = `전자서명 완료 ${dateK(now)} ${p(now.getHours())}:${p(now.getMinutes())} · 문서번호 ${DEMO ? 'DEMO' : token.slice(0, 8)} · 확인값 ${hash}`;
-      $('done-docs').innerHTML = renderDocs(C, f, sigs, { date: now, stamp });
+      $('done-docs').innerHTML = docHtml;
       form.hidden = true; $('ct-done').hidden = false;
       window.scrollTo(0, 0);
     } catch (e) {
