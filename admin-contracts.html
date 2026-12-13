@@ -39,6 +39,21 @@ description: 관리자 전용 전자계약 관리 페이지입니다.
           <div class="ct-f"><label for="n-fee">월 보수 (부가세 별도)<span class="req">*</span></label><input id="n-fee" data-num="money" placeholder="숫자만 입력" required><div class="err">월 보수를 숫자로 입력해 주세요.</div></div>
           <div class="ct-f"><label for="n-day">지급일 (매월)<span class="req">*</span></label><input id="n-day" data-num="digits" data-max="2" value="26" required><div class="err">1-31 사이 숫자를 입력해 주세요.</div></div>
         </div>
+        <details id="n-pre" style="margin-bottom:14px">
+          <summary style="cursor:pointer;font-weight:700;font-size:.92rem">사업자등록증 정보 미리 넣기 <span style="font-weight:500;color:var(--muted)">(선택) - 넣어 둔 칸은 고객 화면에 채워진 상태로 열립니다</span></summary>
+          <div class="ct-grid" style="margin-top:12px">
+            <div class="ct-f"><label for="p-ceo">대표자명</label><input id="p-ceo" maxlength="30"></div>
+            <div class="ct-f"><label for="p-bizno">사업자등록번호</label><input id="p-bizno" data-num="biz" placeholder="숫자 10자리"><div class="err">숫자 10자리를 입력해 주세요.</div></div>
+            <div class="ct-f"><label for="p-corpno">법인등록번호<span class="opt">(법인만)</span></label><input id="p-corpno" data-num="corp" placeholder="숫자 13자리"></div>
+          </div>
+          <div class="ct-f"><label for="p-address">사업장 주소</label><input id="p-address" maxlength="150"></div>
+          <div class="ct-grid">
+            <div class="ct-f"><label for="p-phone">휴대폰 번호</label><input id="p-phone" data-num="phone" placeholder="숫자만 입력"></div>
+            <div class="ct-f"><label for="p-email">이메일</label><input id="p-email" type="email" maxlength="80"></div>
+            <div class="ct-f"><label for="p-bizkind">업태·종목<span class="opt">(보험 위탁서용)</span></label><input id="p-bizkind" maxlength="40"></div>
+          </div>
+          <p class="hint" style="font-size:.8rem;color:var(--muted)">거래처명은 위의 "거래처명" 칸에 적어 주세요. 고객은 미리 채워진 내용을 확인하고 고칠 수 있습니다.</p>
+        </details>
         <div class="ct-seg" style="max-width:420px">
           <label><input type="radio" name="type" value="bookkeeping" checked><span>기장대리</span></label>
           <label><input type="radio" name="type" value="advisory"><span>세무고문</span></label>
@@ -166,7 +181,14 @@ else {
       let ok = true;
       if (!fee) { $('n-fee').closest('.ct-f').classList.add('bad'); ok = false; }
       if (!(day >= 1 && day <= 31)) { $('n-day').closest('.ct-f').classList.add('bad'); ok = false; }
+      const pre = {
+        ceo: $('p-ceo').value.trim(), bizno: digits($('p-bizno').value), corpno: digits($('p-corpno').value),
+        address: $('p-address').value.trim(), phone: digits($('p-phone').value), email: $('p-email').value.trim(),
+        insBizKind: $('p-bizkind').value.trim()
+      };
+      if (pre.bizno && pre.bizno.length !== 10) { $('p-bizno').closest('.ct-f').classList.add('bad'); $('n-pre').open = true; ok = false; }
       if (!ok) return;
+      Object.keys(pre).forEach((k) => { if (!pre[k]) delete pre[k]; });
       const id = newToken();
       const data = {
         status: 'sent', created: fs.serverTimestamp(), signedAt: null,
@@ -174,13 +196,15 @@ else {
         docs: { cms: $('n-cms').checked, insurance: $('n-ins').checked },
         clientName: $('n-name').value.trim().slice(0, 60),
         bank: { holder: settings.bankHolder || '', name: settings.bankName || '', account: settings.bankAccount || '' },
-        eulSign: settings.eulSign || ''
+        eulSign: settings.eulSign || '',
+        prefill: pre
       };
       try {
         await fs.setDoc(fs.doc(db, 'contracts', id), data);
         $('n-link').value = linkOf(id); $('n-result').hidden = false;
         $('n-share').hidden = !navigator.share;
         $('n-name').value = '';
+        ['p-ceo', 'p-bizno', 'p-corpno', 'p-address', 'p-phone', 'p-email', 'p-bizkind'].forEach((k) => { $(k).value = ''; });
       } catch (ex) { $('n-alert').textContent = '링크를 만들지 못했습니다. Firestore 보안 규칙이 게시되었는지 확인해 주세요.'; }
     });
     $('n-copy').addEventListener('click', (e) => copy($('n-link').value, e.target));

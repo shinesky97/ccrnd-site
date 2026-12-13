@@ -292,6 +292,9 @@ function start() {
   if (!hasCms) { $('pay-seg').hidden = true; form.elements.payMethod.value = 'transfer'; }
   else form.elements.payMethod.value = 'cms';
   if (C.clientName) $('f-company').value = C.clientName;
+  // 관리자가 사업자등록증을 보고 미리 넣어 둔 값
+  const pre = C.prefill || {};
+  Object.keys(pre).forEach((k) => { const el = form.querySelector(`[data-k="${k}"]`); if (el && pre[k]) el.value = pre[k]; });
   $('ct-prog').innerHTML = steps.slice(1).map(() => '<i></i>').join('');
 
   restoreDraft();
