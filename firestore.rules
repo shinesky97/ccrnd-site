@@ -3,7 +3,6 @@ rules_version = '2';
 // 비공개 상담 게시판 + 회계기준서(관리자 전용) + 전자계약 보안 규칙
 // - 접수(작성): 누구나 가능하되 필드/길이를 검증 (스팸·악용 방지)
 // - 열람·수정·삭제: 관리자(손슬기) 로그인 계정만 가능
-// ※ 아래 'ADMIN_EMAIL_여기에'를 실제 관리자 이메일로 반드시 바꾸세요.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /consultations/{docId} {
@@ -47,7 +46,7 @@ service cloud.firestore {
       //   고객 서명 후 관리자가 조건을 확인하고 을 서명을 넣어야 계약이 확정됩니다.
       allow create: if (request.auth != null && request.auth.token.email == 'seulgison@atcc.co.kr')
                     || (id.size() >= 24
-                        && request.resource.data.keys().hasOnly(['status', 'created', 'signedAt', 'type', 'fee', 'payDay', 'docs', 'clientName', 'bank', 'eulSign', 'origin'])
+                        && request.resource.data.keys().hasOnly(['status', 'created', 'signedAt', 'type', 'fee', 'payDay', 'docs', 'clientName', 'bank', 'eulSign', 'origin', 'prefill'])
                         && request.resource.data.origin == 'claude'
                         && request.resource.data.status == 'sent'
                         && request.resource.data.created == request.time
@@ -68,7 +67,24 @@ service cloud.firestore {
                         && request.resource.data.bank.keys().hasOnly(['holder', 'name', 'account'])
                         && request.resource.data.bank.holder == ''
                         && request.resource.data.bank.name == ''
-                        && request.resource.data.bank.account == '');
+                        && request.resource.data.bank.account == ''
+                        // prefill: 사업자등록증을 보고 미리 넣는 값(선택). 정해진 항목의 짧은 문자열만 허용.
+                        && (!('prefill' in request.resource.data)
+                            || (request.resource.data.prefill.keys().hasOnly(['ceo', 'bizno', 'corpno', 'address', 'phone', 'email', 'insBizKind'])
+                                && request.resource.data.prefill.get('ceo', '') is string
+                                && request.resource.data.prefill.get('ceo', '').size() <= 30
+                                && request.resource.data.prefill.get('bizno', '') is string
+                                && request.resource.data.prefill.get('bizno', '').size() <= 10
+                                && request.resource.data.prefill.get('corpno', '') is string
+                                && request.resource.data.prefill.get('corpno', '').size() <= 13
+                                && request.resource.data.prefill.get('address', '') is string
+                                && request.resource.data.prefill.get('address', '').size() <= 150
+                                && request.resource.data.prefill.get('phone', '') is string
+                                && request.resource.data.prefill.get('phone', '').size() <= 11
+                                && request.resource.data.prefill.get('email', '') is string
+                                && request.resource.data.prefill.get('email', '').size() <= 80
+                                && request.resource.data.prefill.get('insBizKind', '') is string
+                                && request.resource.data.prefill.get('insBizKind', '').size() <= 40)));
       allow update: if (request.auth != null && request.auth.token.email == 'seulgison@atcc.co.kr')
                     || (resource.data.status == 'sent'
                         && request.resource.data.status == 'signed'

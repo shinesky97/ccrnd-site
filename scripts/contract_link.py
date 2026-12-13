@@ -5,6 +5,10 @@
     python3 scripts/contract_link.py --fee 150000 --name "테스트상사"
     python3 scripts/contract_link.py --fee 300000 --type advisory --payday 25 --no-cms --insurance
 
+사업자등록증 내용을 미리 넣기(고객 화면에 채워진 상태로 열림):
+    python3 scripts/contract_link.py --fee 150000 --name "주식회사 테스트상사" --ceo 홍길동 \
+        --bizno 1238112345 --corpno 1101111234567 --address "서울특별시 ..." --bizkind "도소매업 / 전자상거래"
+
 동작 점검(월간 점검용. 점검용 계약 1건을 만들고 서명까지 저장해 본 뒤 결과를 출력):
     python3 scripts/contract_link.py --selftest
 
@@ -50,11 +54,14 @@ def fv(v):
     return {"stringValue": str(v)}
 
 
-def create(fee, type_="bookkeeping", payday=26, name="", cms=True, insurance=False):
+def create(fee, type_="bookkeeping", payday=26, name="", cms=True, insurance=False, prefill=None):
     token = secrets.token_urlsafe(24)
     doc = {"status": "sent", "signedAt": None, "type": type_, "fee": int(fee), "payDay": int(payday),
            "docs": {"cms": bool(cms), "insurance": bool(insurance)}, "clientName": name[:60],
            "bank": {"holder": "", "name": "", "account": ""}, "eulSign": "", "origin": "claude"}
+    prefill = {k: v for k, v in (prefill or {}).items() if v}
+    if prefill:
+        doc["prefill"] = prefill
     write = {"update": {"name": f"{DOCS}/contracts/{token}", "fields": {k: fv(v) for k, v in doc.items()}},
              "currentDocument": {"exists": False},
              "updateTransforms": [{"fieldPath": "created", "setToServerValue": "REQUEST_TIME"}]}
@@ -119,6 +126,13 @@ def main():
     ap.add_argument("--type", choices=["bookkeeping", "advisory"], default="bookkeeping", help="기장대리 / 세무고문")
     ap.add_argument("--payday", type=int, default=26, help="매월 지급일")
     ap.add_argument("--name", default="", help="거래처명 (미리 채움, 선택)")
+    ap.add_argument("--ceo", default="", help="대표자명")
+    ap.add_argument("--bizno", default="", help="사업자등록번호 (숫자 10자리)")
+    ap.add_argument("--corpno", default="", help="법인등록번호 (숫자 13자리, 법인만)")
+    ap.add_argument("--address", default="", help="사업장 주소")
+    ap.add_argument("--phone", default="", help="휴대폰 번호")
+    ap.add_argument("--email", default="", help="이메일")
+    ap.add_argument("--bizkind", default="", help="업태·종목 (보험 위탁서의 사업의 종류)")
     ap.add_argument("--no-cms", action="store_true", help="CMS 출금이체신청서 제외")
     ap.add_argument("--insurance", action="store_true", help="보험사무대행기관 사무위탁서 포함")
     ap.add_argument("--selftest", action="store_true", help="동작 점검")
@@ -127,7 +141,16 @@ def main():
         sys.exit(0 if selftest() else 1)
     if not a.fee or not (10000 <= a.fee <= 10000000) or not (1 <= a.payday <= 31):
         ap.error("--fee 는 10,000-10,000,000 사이, --payday 는 1-31 사이여야 합니다.")
-    code, res, token = create(a.fee, a.type, a.payday, a.name, not a.no_cms, a.insurance)
+    num = lambda v: re.sub(r"\D", "", v)
+    pre = {"ceo": a.ceo.strip()[:30], "bizno": num(a.bizno), "corpno": num(a.corpno), "address": a.address.strip()[:150],
+           "phone": num(a.phone), "email": a.email.strip()[:80], "insBizKind": a.bizkind.strip()[:40]}
+    if pre["bizno"] and len(pre["bizno"]) != 10:
+        ap.error("--bizno 는 숫자 10자리여야 합니다.")
+    if pre["corpno"] and len(pre["corpno"]) != 13:
+        ap.error("--corpno 는 숫자 13자리여야 합니다.")
+    if len(pre["phone"]) > 11:
+        ap.error("--phone 은 숫자 11자리 이하여야 합니다.")
+    code, res, token = create(a.fee, a.type, a.payday, a.name, not a.no_cms, a.insurance, pre)
     if code != 200:
         sys.exit("링크를 만들지 못했습니다. " + explain(code, res))
     print(f"{SITE}/sign/?c={token}")
