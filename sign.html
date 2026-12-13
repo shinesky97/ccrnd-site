@@ -218,6 +218,7 @@ description: 회계법인 창천 전자계약 서명 페이지입니다.
         <button type="button" class="ct-btn" id="done-pdf">사본 PDF 저장</button>
         <button type="button" class="ct-btn ghost" style="flex:1" onclick="window.print()">인쇄</button>
       </div>
+      <p id="done-send" hidden style="font-size:.86rem;font-weight:700;color:var(--blue);margin:0 0 8px">서류를 담당자에게 전송하고 있습니다. 잠시만 이 화면을 닫지 말아 주세요.</p>
       <p class="ct-alert" id="done-alert" style="margin-bottom:12px"></p>
     </div>
     <div class="ct-docs full" id="done-docs"></div>
@@ -498,21 +499,31 @@ function start() {
       '서류 확인': ADMIN_URL
     };
   }
-  async function notify(f, now, pdf) {
+  // 1) 요약 메일은 서명 직후 바로 보냅니다(가장 확실한 경로).
+  function notifySummary(f, now) {
     if (!NOTIFY) return;
     const data = summary(f, now);
+    data['서명본 PDF'] = '잠시 뒤 별도 메일로 첨부되어 옵니다. 오지 않으면 관리자 화면에서 받으실 수 있습니다.';
+    fetch('https://formsubmit.co/ajax/' + encodeURIComponent(NOTIFY), {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data)
+    }).catch(() => {});
+  }
+  // 2) 서명본 PDF 는 만들어지는 대로 첨부 메일로 따로 보냅니다.
+  async function notifyPdf(f, now, pdf) {
+    if (!NOTIFY || !pdf) return false;
+    const p = (n) => String(n).padStart(2, '0');
+    const fd = new FormData();
+    fd.append('_subject', `[전자계약 서명본 PDF] ${f.company}`);
+    fd.append('_captcha', 'false');
+    fd.append('회사명', f.company);
+    fd.append('서명 시각', `${dateK(now)} ${p(now.getHours())}:${p(now.getMinutes())}`);
+    fd.append('안내', '서명본 PDF를 첨부합니다. 홈택스 등 비밀번호는 PDF에 표시되지 않으며 관리자 화면에서 확인할 수 있습니다.');
+    fd.append('attachment', new File([pdf], 'contract_' + (f.bizno || 'signed') + '.pdf', { type: 'application/pdf' }));
+    // 첨부는 일반 양식 전송 경로로 보냅니다(시험 결과 이 경로만 첨부가 도착함). 응답은 읽을 수 없습니다.
     try {
-      if (!pdf) throw new Error('no pdf');
-      const fd = new FormData();
-      Object.keys(data).forEach((k) => fd.append(k, data[k]));
-      fd.append('attachment', new File([pdf], `계약서_${f.company.replace(/[\\/:*?"<>|\s]+/g, '_')}.pdf`, { type: 'application/pdf' }));
       await fetch('https://formsubmit.co/' + encodeURIComponent(NOTIFY), { method: 'POST', body: fd, mode: 'no-cors' });
-    } catch (_) {
-      // 첨부 발송이 안 되면 요약만이라도 보냅니다
-      fetch('https://formsubmit.co/ajax/' + encodeURIComponent(NOTIFY), {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data)
-      }).catch(() => {});
-    }
+      return true;
+    } catch (_) { return false; }
   }
 
   async function submit() {
@@ -541,8 +552,15 @@ function start() {
       const p = (n) => String(n).padStart(2, '0');
       const stamp = `전자서명 완료 ${dateK(now)} ${p(now.getHours())}:${p(now.getMinutes())} · 문서번호 ${DEMO ? 'DEMO' : token.slice(0, 8)} · 확인값 ${hash}`;
       const docHtml = renderDocs(C, f, sigs, { date: now, stamp });
-      const pdfJob = makePdf(docHtml, BASE).catch(() => null);
-      if (!DEMO) pdfJob.then((pdf) => notify(f, now, pdf));
+      // PDF 생성이 기기 사정으로 멈추더라도 60초 뒤에는 포기하고 넘어갑니다.
+      const pdfJob = Promise.race([makePdf(docHtml, BASE), new Promise((res) => setTimeout(() => res(null), 60000))]).catch(() => null);
+      if (!DEMO) {
+        notifySummary(f, now);
+        $('done-send').hidden = false;
+        pdfJob.then((pdf) => notifyPdf(f, now, pdf)).then((ok) => {
+          $('done-send').textContent = ok ? '서류 전송이 끝났습니다. 화면을 닫으셔도 됩니다.' : '서명은 정상 접수되었습니다. 화면을 닫으셔도 됩니다.';
+        });
+      }
       $('done-pdf').onclick = async (e) => {
         const b = e.currentTarget; b.disabled = true; b.textContent = 'PDF 만드는 중';
         const pdf = await pdfJob;
