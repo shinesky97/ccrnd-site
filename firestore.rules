@@ -22,7 +22,7 @@ service cloud.firestore {
                     && request.auth.token.email == 'seulgison@atcc.co.kr';
     }
 
-    // 회계기준서 원문(저작권: 한국회계기준원)·목록·북마크/형광펜 — 관리자만 읽기·쓰기
+    // 회계기준서 원문(저작권: 한국회계기준원)·목록·북마크/형광펜 - 관리자만 읽기·쓰기
     match /std_docs/{docId} {
       allow read, write: if request.auth != null
                     && request.auth.token.email == 'seulgison@atcc.co.kr';
@@ -40,8 +40,35 @@ service cloud.firestore {
     //   고객은 서명 시 status(sent -> signed)·signedAt·clientName 세 필드만 바꿀 수 있습니다.
     match /contracts/{id} {
       allow get: if true;
-      allow list, create, delete: if request.auth != null
+      allow list, delete: if request.auth != null
                     && request.auth.token.email == 'seulgison@atcc.co.kr';
+      // 생성: 관리자, 또는 스크립트(scripts/contract_link.py)가 만드는 "을 서명 없는" 링크.
+      //   후자는 origin=='claude' 로 표시되고 을 서명·입금계좌를 담을 수 없으며,
+      //   고객 서명 후 관리자가 조건을 확인하고 을 서명을 넣어야 계약이 확정됩니다.
+      allow create: if (request.auth != null && request.auth.token.email == 'seulgison@atcc.co.kr')
+                    || (id.size() >= 24
+                        && request.resource.data.keys().hasOnly(['status', 'created', 'signedAt', 'type', 'fee', 'payDay', 'docs', 'clientName', 'bank', 'eulSign', 'origin'])
+                        && request.resource.data.origin == 'claude'
+                        && request.resource.data.status == 'sent'
+                        && request.resource.data.created == request.time
+                        && request.resource.data.signedAt == null
+                        && request.resource.data.eulSign == ''
+                        && request.resource.data.type in ['bookkeeping', 'advisory']
+                        && request.resource.data.fee is int
+                        && request.resource.data.fee >= 10000
+                        && request.resource.data.fee <= 10000000
+                        && request.resource.data.payDay is int
+                        && request.resource.data.payDay >= 1
+                        && request.resource.data.payDay <= 31
+                        && request.resource.data.docs.keys().hasOnly(['cms', 'insurance'])
+                        && request.resource.data.docs.cms is bool
+                        && request.resource.data.docs.insurance is bool
+                        && request.resource.data.clientName is string
+                        && request.resource.data.clientName.size() <= 60
+                        && request.resource.data.bank.keys().hasOnly(['holder', 'name', 'account'])
+                        && request.resource.data.bank.holder == ''
+                        && request.resource.data.bank.name == ''
+                        && request.resource.data.bank.account == '');
       allow update: if (request.auth != null && request.auth.token.email == 'seulgison@atcc.co.kr')
                     || (resource.data.status == 'sent'
                         && request.resource.data.status == 'signed'

@@ -86,6 +86,7 @@ description: 관리자 전용 전자계약 관리 페이지입니다.
       <div class="ct-top no-print">
         <h2 id="view-title" style="margin:0"></h2>
         <div style="display:flex;gap:8px">
+          <button class="ct-btn sm" type="button" id="view-confirm" hidden style="background:var(--green);border-color:var(--green)">조건 확인 후 을 서명 넣기</button>
           <button class="ct-btn sm" type="button" onclick="window.print()">인쇄 / PDF 저장</button>
           <button class="ct-btn sm ghost" type="button" id="view-close">닫기</button>
         </div>
@@ -220,9 +221,10 @@ else {
       $('list-body').innerHTML = snap.docs.map((d) => {
         const c = d.data(); rows[d.id] = c;
         const signed = c.status === 'signed';
+        const need = signed && !c.eulSign;
         return `<tr data-id="${esc(d.id)}">
-          <td><b>${esc(c.clientName) || '(미입력)'}</b></td><td>${esc(TYPE_LABEL[c.type] || '')}</td><td>${won(c.fee)}원</td>
-          <td><span class="ct-badge ${signed ? 'signed' : ''}">${signed ? '서명 완료' : '서명 대기'}</span></td>
+          <td><b>${esc(c.clientName) || '(미입력)'}</b>${c.origin === 'claude' ? ' <span class="ct-badge">Claude 생성</span>' : ''}</td><td>${esc(TYPE_LABEL[c.type] || '')}</td><td>${won(c.fee)}원</td>
+          <td><span class="ct-badge ${signed && !need ? 'signed' : ''}" ${need ? 'style="background:rgba(190,58,43,.1);color:var(--inju)"' : ''}>${need ? '확정 필요' : signed ? '서명 완료' : '서명 대기'}</span></td>
           <td>${fmtTs(c.created)}</td><td>${fmtTs(c.signedAt)}</td>
           <td>${signed ? '<button class="ct-link" data-act="view">서류 보기</button>' : '<button class="ct-link" data-act="copy">링크 복사</button>'}
               <button class="ct-link" data-act="del" style="color:var(--inju);margin-left:10px">삭제</button></td></tr>`;
@@ -241,6 +243,16 @@ else {
       }
       if (btn.dataset.act === 'view') view(id, c);
     });
+    $('view-confirm').addEventListener('click', async () => {
+      const id = $('view').dataset.id; if (!id) return;
+      if (!settings.eulSign) return alert('먼저 기본 설정에서 을 서명을 저장해 주세요.');
+      if (!confirm('월 보수 등 계약 조건을 확인하셨나요? 을 서명을 넣어 계약을 확정합니다.')) return;
+      try {
+        await fs.updateDoc(fs.doc(db, 'contracts', id), { eulSign: settings.eulSign, confirmedAt: fs.serverTimestamp() });
+        rows[id] = Object.assign({}, rows[id], { eulSign: settings.eulSign });
+        view(id, rows[id]);
+      } catch (_) { alert('확정하지 못했습니다.'); }
+    });
     $('view-close').addEventListener('click', () => { $('view').hidden = true; $('view-docs').innerHTML = ''; });
   }
   async function view(id, c) {
@@ -255,7 +267,11 @@ else {
       const okHash = check === d.hash;
       const stamp = `전자서명 완료 ${dateK(when)} ${p(when.getHours())}:${p(when.getMinutes())} · 문서번호 ${id.slice(0, 8)} · 확인값 ${d.hash}`;
       $('view-title').textContent = (d.form.company || '') + ' 계약 서류';
+      $('view').dataset.id = id;
+      $('view-confirm').hidden = !!c.eulSign;
       $('view-meta').innerHTML = `서명 시각 ${esc(dateK(when))} ${p(when.getHours())}:${p(when.getMinutes())} · 접속 기기 ${esc(d.ua || '')}<br>` +
+        `조건: ${esc(TYPE_LABEL[d.terms.type] || '')} · 월 ${won(d.terms.fee)}원 · 매월 ${esc(d.terms.payDay)}일` +
+        (c.origin === 'claude' ? ' · <b>Claude가 만든 링크입니다. 조건을 확인한 뒤 을 서명을 넣어 주세요.</b>' : '') + '<br>' +
         (okHash ? '<b style="color:var(--green)">확인값 일치 - 서명 이후 내용이 바뀌지 않았습니다.</b>' : '<b style="color:var(--inju)">확인값 불일치 - 서명 당시 내용과 다릅니다.</b>');
       $('view-docs').innerHTML = renderDocs(terms, d.form, d.sigs || {}, { admin: true, date: when, stamp });
       $('view').hidden = false;
