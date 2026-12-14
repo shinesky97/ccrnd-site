@@ -567,10 +567,6 @@ function start() {
         if (pdf) saveBlob(pdf, `계약서_${f.company}.pdf`); else $('done-alert').textContent = 'PDF를 만들지 못했습니다. "인쇄"를 이용해 주세요.';
         b.disabled = false; b.textContent = '사본 PDF 저장';
       };
-      if (!C.eulSign) {
-        $('done-title').textContent = '서명이 접수되었습니다';
-        $('done-msg').textContent = '담당 회계사가 내용을 확인한 뒤 계약이 확정되며, 확정본은 따로 보내 드립니다.';
-      }
       $('done-docs').innerHTML = docHtml;
       form.hidden = true; $('ct-done').hidden = false;
       window.scrollTo(0, 0);
