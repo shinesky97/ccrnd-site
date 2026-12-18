@@ -39,14 +39,17 @@ service cloud.firestore {
     //   고객은 서명 시 status(sent -> signed)·signedAt·clientName 세 필드만 바꿀 수 있습니다.
     match /contracts/{id} {
       allow get: if true;
-      allow list, delete: if request.auth != null
+      allow list: if request.auth != null
                     && request.auth.token.email == 'seulgison@atcc.co.kr';
+      // 삭제: 관리자, 또는 서명이 끝난 계약(문서 ID를 아는 경우). 서명본 메일 수신·확인 후 온라인 사본을 지우는 데 씀.
+      allow delete: if (request.auth != null && request.auth.token.email == 'seulgison@atcc.co.kr')
+                    || resource.data.status == 'signed';
       // 생성: 관리자, 또는 스크립트(scripts/contract_link.py)가 만드는 "을 서명 없는" 링크.
       //   후자는 origin=='claude' 로 표시되고 을 서명·입금계좌를 담을 수 없으며,
       //   고객 서명 후 관리자가 조건을 확인하고 을 서명을 넣어야 계약이 확정됩니다.
       allow create: if (request.auth != null && request.auth.token.email == 'seulgison@atcc.co.kr')
                     || (id.size() >= 24
-                        && request.resource.data.keys().hasOnly(['status', 'created', 'signedAt', 'type', 'fee', 'payDay', 'docs', 'clientName', 'bank', 'eulSign', 'origin', 'prefill'])
+                        && request.resource.data.keys().hasOnly(['status', 'created', 'signedAt', 'type', 'fee', 'payDay', 'docs', 'clientName', 'bank', 'eulSign', 'origin', 'prefill', 'tk'])
                         && request.resource.data.origin == 'claude'
                         && request.resource.data.status == 'sent'
                         && request.resource.data.created == request.time
@@ -68,6 +71,9 @@ service cloud.firestore {
                         && request.resource.data.bank.holder == ''
                         && request.resource.data.bank.name == ''
                         && request.resource.data.bank.account == ''
+                        // tk: 사업자번호 확인형 링크의 토큰(관리자 화면 '링크 복사'용, 선택)
+                        && request.resource.data.get('tk', '') is string
+                        && request.resource.data.get('tk', '').size() <= 64
                         // prefill: 사업자등록증을 보고 미리 넣는 값(선택). 정해진 항목의 짧은 문자열만 허용.
                         && (!('prefill' in request.resource.data)
                             || (request.resource.data.prefill.keys().hasOnly(['ceo', 'bizno', 'corpno', 'address', 'phone', 'email', 'insBizKind'])
@@ -110,8 +116,11 @@ service cloud.firestore {
                     && request.resource.data.sigs.main.size() <= 300000
                     && request.resource.data.hash is string
                     && request.resource.data.hash.size() == 64;
-      allow read, delete: if request.auth != null
+      allow read: if request.auth != null
                     && request.auth.token.email == 'seulgison@atcc.co.kr';
+      // 삭제: 관리자, 또는 해당 계약이 서명 완료 상태일 때(계약 문서와 함께 지움)
+      allow delete: if (request.auth != null && request.auth.token.email == 'seulgison@atcc.co.kr')
+                    || get(/databases/$(database)/documents/contracts/$(id)).data.status == 'signed';
     }
 
     // 전자계약 기본 설정(을 서명, 입금 계좌) - 관리자만
