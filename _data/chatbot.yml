@@ -87,6 +87,16 @@
     기준에 못 미쳐도 교부조건이나 지자체 지침에서 검증을 요구하는 사업이 많으니, 교부조건을 보내주시면 확인해 드릴게요.
   links: [[보조금법 정산 대상 정리, /insights/subsidy-act-settlement-guide/], [지방보조금법 정산 정리, /insights/local-subsidy-act-settlement-guide/]]
 
+- id: settle-system-auth
+  chip: 검증기관 등록
+  q: 검증기관(회계법인) 등록이나 권한 신청은 어떻게 하나요?
+  keys: [검증기관, 등록, 권한, 권한신청, 승인, 지정, 매핑, 민간회계사, e나라도움, 이나라도움, 보탬e, 보탬이, RCMS, 이지바로, PMS, 희망이음, 시스템]
+  a: |
+    시스템마다 달라요. <b>e나라도움</b>은 보조사업자가 '정산보고서검증기관설정'에서 회계법인을 지정하고,
+    <b>보탬e</b>는 회계사의 가입 신청을 단체가 승인한 뒤 민간회계사 권한을 주고 수행사업매핑을 합니다.
+    <b>RCMS·통합이지바로·창업진흥원 PMS</b>는 전문기관이 회계법인을 배정해요. 시스템별 순서를 글로 정리해 두었습니다.
+  links: [[정산 시스템별 가이드, /settlement-systems/], [e나라도움 검증기관 등록, /insights/settlement-system-enaradoum/], [보탬e 민간회계사 권한, /insights/settlement-system-botame/]]
+
 - id: settle-interim
   q: 교부금을 나눠 받는데 중간에도 검증받을 수 있나요?
   keys: [1차, 2차, 교부금, 차수, 중간, 중간정산, 중간검증]
