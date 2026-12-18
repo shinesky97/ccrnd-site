@@ -14,6 +14,17 @@ description: 회계법인 창천 전자계약 서명 페이지입니다.
   <div id="ct-loading" class="ct-msg no-print">계약 정보를 불러오는 중입니다.</div>
   <div id="ct-error" class="ct-msg no-print" hidden></div>
 
+  <!-- 본인 확인: 사업자등록번호 입력 -->
+  <form id="ct-gate" class="no-print" novalidate hidden>
+    <h1>본인 확인</h1>
+    <p class="ct-sub">계약 당사자 확인을 위해 사업자등록번호를 입력해 주세요.</p>
+    <div class="ct-f"><label for="g-bizno">사업자등록번호<span class="req">*</span></label>
+      <input id="g-bizno" data-num="biz" placeholder="숫자 10자리" autocomplete="off">
+      <div class="hint">사업자등록증 위쪽에 있는 10자리 번호입니다. 숫자만 누르시면 됩니다.</div></div>
+    <p class="ct-alert" id="g-alert" role="alert"></p>
+    <button type="submit" class="ct-btn" id="g-btn" style="width:100%">확인</button>
+  </form>
+
   <form id="ct-form" novalidate hidden autocomplete="on">
     <div class="ct-prog no-print" id="ct-prog"></div>
 
@@ -239,6 +250,8 @@ const fail = (msg) => { $('ct-loading').hidden = true; form.hidden = true; $('ct
 const CONTACT = '담당자(손슬기 회계사, 010-4353-2560)에게 문의해 주세요.';
 
 let C = null;      // 계약 조건
+let docId = token; // Firestore 문서 ID (사업자번호 확인형 링크는 토큰+사업자번호로 만든 값)
+let gateBiz = '';  // 본인 확인을 통과한 사업자등록번호
 let fb = null;     // Firestore 핸들
 let pads = {};
 let seal = '';   // 첨부한 도장 이미지(data URL)
@@ -262,12 +275,41 @@ if (DEMO) {
     const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
     const db = fs.getFirestore(initializeApp(window.CCRND_FB));
     fb = { db, fs };
+    const SIGNED = '<b>이미 서명이 완료된 계약입니다.</b><br>사본이 필요하시면 ' + CONTACT;
+    const gate = $('ct-gate');
+    bindNumeric(gate);
+    const showGate = (check) => {
+      $('ct-loading').hidden = true; gate.hidden = false; $('g-bizno').focus();
+      gate.onsubmit = async (e) => {
+        e.preventDefault();
+        const b = digits($('g-bizno').value);
+        if (b.length !== 10) { $('g-alert').textContent = '사업자등록번호 숫자 10자리를 입력해 주세요.'; return; }
+        $('g-btn').disabled = true; $('g-alert').textContent = '';
+        try {
+          const ok = await check(b);
+          if (ok === 'signed') { gate.hidden = true; fail(SIGNED); }
+          else if (ok) { gateBiz = b; gate.hidden = true; start(); }
+          else $('g-alert').textContent = '일치하는 계약을 찾지 못했습니다. 번호를 다시 확인해 주세요. 계속 안 되면 ' + CONTACT;
+        } catch (_) { $('g-alert').textContent = '확인하지 못했습니다. 네트워크 상태를 확인하고 다시 눌러 주세요.'; }
+        $('g-btn').disabled = false;
+      };
+    };
     const snap = await fs.getDoc(fs.doc(db, 'contracts', token));
-    if (!snap.exists()) fail('계약 정보를 찾을 수 없습니다. 링크가 만료되었거나 삭제되었을 수 있습니다. ' + CONTACT);
-    else {
+    if (snap.exists()) {
       C = snap.data();
-      if (C.status === 'signed') fail('<b>이미 서명이 완료된 계약입니다.</b><br>사본이 필요하시면 ' + CONTACT);
-      else start();
+      const known = digits(C.prefill && C.prefill.bizno);
+      if (C.status === 'signed') fail(SIGNED);
+      else if (known) showGate(async (b) => b === known);          // 이전 방식 링크: 저장된 번호와 비교
+      else start();                                                 // 사업자번호를 모르고 만든 링크
+    } else {
+      // 사업자번호 확인형 링크: 번호가 맞아야만 계약 문서를 찾을 수 있습니다.
+      showGate(async (b) => {
+        const id = (await sha256(token + ':' + b)).slice(0, 40);
+        const s2 = await fs.getDoc(fs.doc(db, 'contracts', id));
+        if (!s2.exists()) return false;
+        C = s2.data(); docId = id;
+        return C.status === 'signed' ? 'signed' : true;
+      });
     }
   } catch (e) {
     fail('계약 정보를 불러오지 못했습니다. 네트워크 상태를 확인하고 다시 열어 주세요.');
@@ -280,7 +322,7 @@ function start() {
   const hasIns = usesIns(C);
   const steps = ['intro', 'info', 'pay', 'extra', 'review', 'sign'];
   let idx = 0;
-  const DRAFT_KEY = 'ccrnd-sign-' + (DEMO ? 'demo' : token);
+  const DRAFT_KEY = 'ccrnd-sign-' + (DEMO ? 'demo' : docId);
 
   $('t-type').textContent = '세무대리 (' + (TYPE_LABEL[C.type] || '기장대리') + ')';
   $('t-fee').textContent = won(C.fee) + '원 (부가세 별도)';
@@ -299,6 +341,7 @@ function start() {
   $('ct-prog').innerHTML = steps.slice(1).map(() => '<i></i>').join('');
 
   restoreDraft();
+  if (gateBiz) { $('f-bizno').value = gateBiz; $('f-bizno').readOnly = true; }
   bindNumeric(form);
   syncPay(); syncHolder(false);
 
@@ -496,6 +539,8 @@ function start() {
       '서명 방식': form.elements.signMode.value === 'seal' ? '도장 이미지' : '직접 서명',
       '서명 시각': `${dateK(now)} ${p(now.getHours())}:${p(now.getMinutes())}`,
       '요청사항': f.request || '-',
+      '비밀번호 입력': (f.hometaxPw || f.cardPw) ? '있음 (관리자 화면에서 확인 필요)' : '없음',
+      '문서ID': docId,
       '서류 확인': ADMIN_URL
     };
   }
@@ -516,6 +561,8 @@ function start() {
     fd.append('_subject', `[전자계약 서명본 PDF] ${f.company}`);
     fd.append('_captcha', 'false');
     fd.append('회사명', f.company);
+    fd.append('문서ID', docId);
+    fd.append('비밀번호 입력', (f.hometaxPw || f.cardPw) ? '있음 (관리자 화면에서 확인 필요)' : '없음');
     fd.append('서명 시각', `${dateK(now)} ${p(now.getHours())}:${p(now.getMinutes())}`);
     fd.append('안내', '서명본 PDF를 첨부합니다. 홈택스 등 비밀번호는 PDF에 표시되지 않으며 관리자 화면에서 확인할 수 있습니다.');
     fd.append('attachment', new File([pdf], 'contract_' + (f.bizno || 'signed') + '.pdf', { type: 'application/pdf' }));
@@ -541,16 +588,16 @@ function start() {
       if (!DEMO) {
         const { db, fs } = fb;
         const batch = fs.writeBatch(db);
-        batch.set(fs.doc(db, 'contract_submissions', token), {
+        batch.set(fs.doc(db, 'contract_submissions', docId), {
           v: DOC_VERSION, created: fs.serverTimestamp(), signedAtClient: now.toISOString(),
           terms, form: f, sigs, agree, hash, ua: navigator.userAgent.slice(0, 300)
         });
-        batch.update(fs.doc(db, 'contracts', token), { status: 'signed', signedAt: fs.serverTimestamp(), clientName: f.company.slice(0, 60) });
+        batch.update(fs.doc(db, 'contracts', docId), { status: 'signed', signedAt: fs.serverTimestamp(), clientName: f.company.slice(0, 60) });
         await batch.commit();
       }
       try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
       const p = (n) => String(n).padStart(2, '0');
-      const stamp = `전자서명 완료 ${dateK(now)} ${p(now.getHours())}:${p(now.getMinutes())} · 문서번호 ${DEMO ? 'DEMO' : token.slice(0, 8)} · 확인값 ${hash}`;
+      const stamp = `전자서명 완료 ${dateK(now)} ${p(now.getHours())}:${p(now.getMinutes())} · 문서번호 ${DEMO ? 'DEMO' : docId.slice(0, 8)} · 확인값 ${hash}`;
       const docHtml = renderDocs(C, f, sigs, { date: now, stamp });
       // PDF 생성이 기기 사정으로 멈추더라도 60초 뒤에는 포기하고 넘어갑니다.
       const pdfJob = Promise.race([makePdf(docHtml, BASE), new Promise((res) => setTimeout(() => res(null), 60000))]).catch(() => null);
