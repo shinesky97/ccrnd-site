@@ -75,6 +75,8 @@ nav:
     url: /about/
   - name: 사업비 정산
     url: /subsidy-settlement/
+  - name: 회계감사
+    url: /audit/
   - name: 인사이트
     url: /insights/
   - name: 뉴스레터

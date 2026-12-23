@@ -17,6 +17,7 @@ permalink: /llms.txt
 ## 소개·서비스
 
 - [사업비 정산·정산검증]({{ site.url }}/subsidy-settlement/): 주력 업무 안내, 유형별 수행 실적, 진행 절차, 자주 묻는 질문
+- [회계감사]({{ site.url }}/audit/): 외부감사, 공익법인·공동주택·조합·보조사업자 회계감사, 감사 대상 기준, 수행 실적
 - [정산 시스템별 가이드]({{ site.url }}/settlement-systems/): e나라도움, 보탬e, 희망이음, RCMS, 통합이지바로, 창업진흥원 PMS의 검증기관 등록·권한 신청, 집행등록, 정산, 보완 방법
 - [소개]({{ site.url }}/about/): 자격, 경력, 업무 분야
 - [문의]({{ site.url }}/contact/): 상담·견적 문의
