@@ -7,12 +7,12 @@ description: "국고보조금·지방보조금·연구개발비 사업비 정산
 keywords: [사업비 정산, 사업비 정산 회계법인, 보조금 정산검증, 국고보조금 정산, 지방보조금 정산, 정산보고서 검증, 연구개발비 정산, 보조사업 회계감사, 정산 회계사 추천, e나라도움 정산, 보탬e 정산]
 lead: 국고보조금·지방보조금·연구개발비 사업비 정산검증을 주력으로 하는 공인회계사입니다. 전국 어느 기관이든 맡습니다.
 related_posts:
+  - /insights/subsidy-remodeling-useful-expense-case/
   - /insights/local-subsidy-share-transfer-case/
   - /insights/subsidy-interest-recovery-case/
   - /insights/subsidy-surcharge-authority-case/
   - /insights/subsidy-act-settlement-guide/
   - /insights/local-subsidy-act-settlement-guide/
-  - /insights/personnel-cost-settlement/
 faq:
   - q: "정산검증 비용은 어떻게 정해지나요?"
     a: "정해진 단가가 있는 것이 아니라 **사업비 규모, 집행 건수, 비목 구성, 사용 시스템, 정산 일정**을 보고 투입 시간을 산정해 견적을 드립니다. 사업명과 사업비 규모, 정산 시기를 알려주시면 견적서를 보내드립니다. 주관기관과 참여기관으로 나뉜 사업은 기관별로 구분한 견적서도 발행합니다."
