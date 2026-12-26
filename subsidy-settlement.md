@@ -74,7 +74,7 @@ faq:
 | 통합이지바로 | 전문기관이 등록·지정 | [연구비 정산 방법](/insights/settlement-system-ezbaro/) |
 | 창업진흥원 PMS | 전문기관·주관기관이 매칭 | [사업비 정산 방법](/insights/settlement-system-kised-pms/) |
 
-[정산 시스템별 가이드 전체 보기 →](/settlement-systems/){: .res-link}
+[정산 시스템별 가이드 전체 보기 →](/settlement-systems/){: .res-link} &nbsp; [Claude로 하는 사업비 관리·샘플 서식 →](/claude-subsidy-management/){: .res-link}
 
 ## 수행 실적
 
