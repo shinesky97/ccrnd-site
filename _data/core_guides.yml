@@ -14,6 +14,9 @@
 - url: /insights/public-interest-corporation-audit/
   label: 공익법인 외부회계감사 대상
   tag: 회계
+- url: /sole-proprietor/
+  label: 1인 사업자 가이드 (사업자등록·장부·세금계산서·신고 일정)
+  tag: 세무
 - url: /industry-accounting/
   label: 업종별 회계 실무 (도소매·서비스·미용실·음식점)
   tag: 회계
