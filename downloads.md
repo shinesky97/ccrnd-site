@@ -41,6 +41,12 @@ lead: 필요한 자료와 견적을 요청하세요.
     <a class="dl-get" href="mailto:seulgison@atcc.co.kr?subject=[ccrnd.com]%20사업비%20정산%20견적서%20요청&body=사업명%3A%20%0A사업%20규모%2F기간%3A%20%0A수행기관%3A%20%0A연락처%3A%20">견적 요청 →</a>
   </li>
   <li>
+    <span class="badge bg-settlement">서식</span>
+    <span class="dl-name">사업비 관리 샘플 서식 (엑셀)
+      <small>집행기준 요약표, 집행내역 대장, 인건비 참여율표, 정산 전 자가점검표 등 9종</small></span>
+    <a class="dl-get" href="/claude-subsidy-management/">서식 보기 →</a>
+  </li>
+  <li>
     <span class="badge bg-accounting">상담</span>
     <span class="dl-name">결산·기장 대행 상담 요청
       <small>월 기장과 결산 대행 방식, 비용 상담</small></span>
