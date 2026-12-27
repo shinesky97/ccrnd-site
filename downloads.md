@@ -2,9 +2,59 @@
 layout: page
 title: 자료실
 permalink: /downloads/
-description: 회계감사 견적서 요청, 법인세·종합소득세·부가가치세 신고 체크리스트, 사업비 정산 견적 등 회계·세무 실무 자료를 요청하세요.
-lead: 필요한 자료와 견적을 요청하세요.
+seo_title: "자료실 - 급여대장, 원천징수영수증, 부가가치세 신고서, 법인세 신고서 서식 다운로드"
+description: 급여대장·급여명세서 엑셀 양식, 근로소득 원천징수영수증, 근로소득 원천징수부, 원천징수이행상황신고서, 부가가치세 신고서, 법인세 신고서 등 주요 법정 서식 최신판을 PDF와 한글 파일로 내려받을 수 있습니다.
+keywords: [급여대장 양식, 급여명세서 양식, 근로소득 원천징수영수증 서식, 근로소득 원천징수부, 원천징수이행상황신고서, 부가가치세 신고서 서식, 법인세 신고서 서식, 임금명세서 기재사항, 세금계산서합계표, 법정 서식 다운로드]
+lead: 주요 서식을 내려받고, 필요한 자료와 견적을 요청하세요.
 ---
+
+## 서식 내려받기
+
+법정 서식은 국가법령정보센터 원본 파일입니다. 매월 말 개정 여부를 확인해 최신판으로 바꿉니다.
+(최근 확인일: {{ site.data.forms.checked_on }})
+
+### 급여대장·급여명세서
+
+<ul class="dl-list">
+  <li>
+    <span class="badge bg-accounting">엑셀</span>
+    <span class="dl-name">급여대장·급여명세서 양식
+      <small>급여대장에 입력하면 직원별 급여명세서가 채워집니다. 임금명세서 법정 기재사항(근로기준법 시행령 제27조의2) 반영</small></span>
+    <a class="dl-get" href="/assets/files/payroll-ledger-payslip.xlsx" download>내려받기 →</a>
+  </li>
+</ul>
+
+임금명세서는 법정 서식이 없고 기재사항만 법으로 정해져 있습니다.
+임금대장(별지 제17호서식)과 근로자 명부(별지 제16호서식)의 법정 서식은 [근로기준법 시행규칙](https://www.law.go.kr/법령/근로기준법시행규칙)에서 받을 수 있습니다.
+
+{% assign groups = "payroll|인건비·원천징수,vat|부가가치세,corporate|법인세" | split: "," %}
+{%- for g in groups -%}
+{%- assign gp = g | split: "|" -%}
+{%- assign items = site.data.forms.forms | where: "group", gp[0] | where_exp: "f", "f.file" %}
+
+### {{ gp[1] }}
+
+<div class="table-wrap">
+<table class="forms-table">
+<thead><tr><th>서식</th><th>근거</th><th>최종 개정</th><th>받기</th></tr></thead>
+<tbody>
+{%- for f in items %}
+<tr>
+<td>{{ f.name }}</td>
+<td>{{ f.law }} {{ f.form_no }}</td>
+<td>{{ f.revised | replace: "-", "." }}</td>
+<td><a href="/assets/files/forms/{{ f.file }}.pdf" download>PDF</a> · <a href="/assets/files/forms/{{ f.file }}.hwp" download>한글</a></td>
+</tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+{% endfor %}
+
+같은 호의 가지 서식은 한 파일에 함께 들어 있습니다. 예를 들어 근로소득 원천징수영수증 파일에는 퇴직소득 원천징수영수증과 일용근로소득 지급명세서가 함께 있습니다.
+신고는 홈택스에서 전자로 하는 것이 일반적이며, 서식은 작성 항목을 미리 확인하는 데 쓰입니다.
+
+## 자료·견적 요청
 
 필요한 항목을 눌러 요청하시면 자료나 견적을 회신합니다. 목록에 없는 자료는
 [이메일로 문의](mailto:seulgison@atcc.co.kr?subject=[ccrnd.com]%20자료%20요청)하세요.
