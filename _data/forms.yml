@@ -1,0 +1,313 @@
+checked_on: '2026-12-27'
+forms:
+- id: wage-withholding-receipt
+  group: payroll
+  name: 근로소득 원천징수영수증(근로소득 지급명세서)
+  law: 소득세법 시행규칙
+  form_no: 별지 제24호서식(1)
+  revised: '2026-03-20'
+  kind: form
+  file: wage-withholding-receipt
+  fl_seq_pdf: 164443847
+  fl_seq_hwp: 164443845
+- id: wage-withholding-ledger
+  group: payroll
+  name: 근로소득 원천징수부
+  law: 소득세법 시행규칙
+  form_no: 별지 제25호서식(1)
+  revised: '2014-03-14'
+  kind: form
+  file: wage-withholding-ledger
+  fl_seq_pdf: 164443953
+  fl_seq_hwp: 164443951
+- id: withholding-tax-return
+  group: payroll
+  name: 원천징수이행상황신고서
+  law: 소득세법 시행규칙
+  form_no: 별지 제21호서식
+  revised: '2026-05-22'
+  kind: form
+  file: withholding-tax-return
+  fl_seq_pdf: 164443683
+  fl_seq_hwp: 164443681
+- id: wage-simplified-payment-statement
+  group: payroll
+  name: 근로소득 간이지급명세서
+  law: 소득세법 시행규칙
+  form_no: 별지 제24호의4서식(1)
+  revised: "2021-05-17"
+  kind: form
+  file: wage-simplified-payment-statement
+  fl_seq_pdf: 164443921
+  fl_seq_hwp: 164443919
+- id: daily-worker-payment-statement
+  group: payroll
+  name: 일용근로소득 지급명세서(원천징수영수증)
+  law: 소득세법 시행규칙
+  form_no: 별지 제24호서식(3)
+  revised: '2023-03-20'
+  kind: form
+  file: wage-withholding-receipt
+  fl_seq_pdf: 164443847
+  fl_seq_hwp: 164443845
+- id: daily-worker-payment-statement-filing
+  group: payroll
+  name: 일용근로소득 지급명세서(지급자제출용)
+  law: 소득세법 시행규칙
+  form_no: 별지 제24호서식(4)
+  revised: '2023-03-20'
+  kind: form
+  file: wage-withholding-receipt
+  fl_seq_pdf: 164443847
+  fl_seq_hwp: 164443845
+- id: business-income-withholding-receipt
+  group: payroll
+  name: 거주자의 사업소득 원천징수영수증(지급명세서)
+  law: 소득세법 시행규칙
+  form_no: 별지 제23호서식(2)
+  revised: '2026-03-20'
+  kind: form
+  file: business-income-withholding-receipt
+  fl_seq_pdf: 164443773
+  fl_seq_hwp: 164443771
+- id: business-income-simplified-payment-statement
+  group: payroll
+  name: 사업소득 간이지급명세서(거주자의 사업소득)
+  law: 소득세법 시행규칙
+  form_no: 별지 제24호의4서식(2)
+  revised: '2026-03-20'
+  kind: form
+  file: wage-simplified-payment-statement
+  fl_seq_pdf: 164443921
+  fl_seq_hwp: 164443919
+- id: retirement-income-withholding-receipt
+  group: payroll
+  name: 퇴직소득 원천징수영수증
+  law: 소득세법 시행규칙
+  form_no: 별지 제24호서식(2)
+  revised: '2026-05-22'
+  kind: form
+  file: wage-withholding-receipt
+  fl_seq_pdf: 164443847
+  fl_seq_hwp: 164443845
+- id: wage-earner-deduction-declaration
+  group: payroll
+  name: 근로소득자 소득·세액 공제신고서
+  law: 소득세법 시행규칙
+  form_no: 별지 제37호서식(1)
+  revised: '2026-03-20'
+  kind: form
+  file: wage-earner-deduction-declaration
+  fl_seq_pdf: 164444299
+  fl_seq_hwp: 164444297
+- id: wage-simplified-tax-table
+  group: payroll
+  name: 근로소득 간이세액표
+  law: 소득세법 시행령
+  form_no: 별표 2
+  revised: '2026-02-27'
+  kind: table
+  file: wage-simplified-tax-table
+  fl_seq_pdf: 171804457
+  fl_seq_hwp: 171804455
+- id: vat-return-general
+  group: vat
+  name: 일반과세자 부가가치세 신고서(예정·확정)
+  law: 부가가치세법 시행규칙
+  form_no: 별지 제21호서식
+  revised: '2026-03-20'
+  kind: form
+  file: vat-return-general
+  fl_seq_pdf: 162619805
+  fl_seq_hwp: 162619803
+- id: vat-return-simplified
+  group: vat
+  name: 간이과세자 부가가치세 신고서
+  law: 부가가치세법 시행규칙
+  form_no: 별지 제44호서식
+  revised: '2026-03-20'
+  kind: form
+  file: vat-return-simplified
+  fl_seq_pdf: 162620005
+  fl_seq_hwp: 162620003
+- id: vat-sales-invoice-summary
+  group: vat
+  name: 매출처별 세금계산서합계표
+  law: 부가가치세법 시행규칙
+  form_no: 별지 제38호서식(1)
+  revised: '2024-03-22'
+  kind: form
+  file: vat-sales-invoice-summary
+  fl_seq_pdf: 162619955
+  fl_seq_hwp: 162619953
+- id: vat-purchase-invoice-summary
+  group: vat
+  name: 매입처별 세금계산서합계표
+  law: 부가가치세법 시행규칙
+  form_no: 별지 제39호서식(1)
+  revised: '2024-03-22'
+  kind: form
+  file: vat-purchase-invoice-summary
+  fl_seq_pdf: 162619965
+  fl_seq_hwp: 162619963
+- id: vat-credit-card-receipt-statement
+  group: vat
+  name: 신용카드매출전표등 수령명세서
+  law: 부가가치세법 시행규칙
+  form_no: 별지 제16호서식(1)
+  revised: '2019-03-20'
+  kind: form
+  file: vat-credit-card-receipt-statement
+  fl_seq_pdf: 162619767
+  fl_seq_hwp: 162619765
+- id: vat-non-deductible-input-tax-statement
+  group: vat
+  name: 공제받지 못할 매입세액 명세서
+  law: 부가가치세법 시행규칙
+  form_no: 별지 제22호서식
+  revised: '2026-03-20'
+  kind: form
+  file: vat-non-deductible-input-tax-statement
+  fl_seq_pdf: 162619821
+  fl_seq_hwp: 162619819
+- id: vat-real-estate-lease-statement
+  group: vat
+  name: 부동산임대공급가액명세서
+  law: 부가가치세법 시행규칙
+  form_no: 별지 제25호서식
+  revised: '2021-10-28'
+  kind: form
+  file: vat-real-estate-lease-statement
+  fl_seq_pdf: 162619841
+  fl_seq_hwp: 162619839
+- id: business-registration-application-individual
+  group: vat
+  name: 사업자등록 신청서(개인사업자용)
+  law: 부가가치세법 시행규칙
+  form_no: 별지 제4호서식
+  revised: '2026-03-20'
+  kind: form
+  file: business-registration-application-individual
+  fl_seq_pdf: 162619637
+  fl_seq_hwp: 162619635
+- id: tax-invoice-paper
+  group: vat
+  name: 세금계산서(종이 서식)
+  law: 부가가치세법 시행규칙
+  form_no: 별지 제14호서식
+  revised: '2021-10-28'
+  kind: form
+  file: tax-invoice-paper
+  fl_seq_pdf: 162619725
+  fl_seq_hwp: 162619723
+- id: corporate-tax-return
+  group: corporate
+  name: 법인세 과세표준 및 세액신고서
+  law: 법인세법 시행규칙
+  form_no: 별지 제1호서식
+  revised: '2025-03-21'
+  kind: form
+  file: corporate-tax-return
+  fl_seq_pdf: 168517235
+  fl_seq_hwp: 168517233
+- id: corporate-tax-base-adjustment
+  group: corporate
+  name: 법인세 과세표준 및 세액조정계산서
+  law: 법인세법 시행규칙
+  form_no: 별지 제3호서식
+  revised: '2024-03-22'
+  kind: form
+  file: corporate-tax-base-adjustment
+  fl_seq_pdf: 168517251
+  fl_seq_hwp: 168517249
+- id: income-adjustment-summary
+  group: corporate
+  name: 소득금액조정합계표
+  law: 법인세법 시행규칙
+  form_no: 별지 제15호서식
+  revised: '2022-03-18'
+  kind: form
+  file: income-adjustment-summary
+  fl_seq_pdf: 168517495
+  fl_seq_hwp: 168517493
+- id: standard-balance-sheet-general
+  group: corporate
+  name: 표준재무상태표(일반법인용)
+  law: 법인세법 시행규칙
+  form_no: 별지 제3호의2서식(1)
+  revised: '2021-10-28'
+  kind: form
+  file: standard-balance-sheet-general
+  fl_seq_pdf: 168517267
+  fl_seq_hwp: 168517265
+- id: standard-income-statement-general
+  group: corporate
+  name: 표준손익계산서(일반법인용)
+  law: 법인세법 시행규칙
+  form_no: 별지 제3호의3서식(1)
+  revised: '2024-03-22'
+  kind: form
+  file: standard-income-statement-general
+  fl_seq_pdf: 168517307
+  fl_seq_hwp: 168517305
+- id: capital-reserve-adjustment-a
+  group: corporate
+  name: 자본금과 적립금 조정명세서(갑)
+  law: 법인세법 시행규칙
+  form_no: 별지 제50호서식(갑)
+  revised: '2025-03-21'
+  kind: form
+  file: capital-reserve-adjustment-a
+  fl_seq_pdf: 168517851
+  fl_seq_hwp: 168517849
+- id: stock-change-statement
+  group: corporate
+  name: 주식등변동상황명세서
+  law: 법인세법 시행규칙
+  form_no: 별지 제54호서식
+  revised: '2026-03-20'
+  kind: form
+  file: stock-change-statement
+  fl_seq_pdf: 168517917
+  fl_seq_hwp: 168517915
+- id: sme-criteria-checklist
+  group: corporate
+  name: 중소기업 등 기준검토표
+  law: 법인세법 시행규칙
+  form_no: 별지 제51호서식
+  revised: '2026-03-20'
+  kind: form
+  file: sme-criteria-checklist
+  fl_seq_pdf: 168517867
+  fl_seq_hwp: 168517865
+- id: business-promotion-expense-adjustment-a
+  group: corporate
+  name: 기업업무추진비 조정명세서(갑)
+  law: 법인세법 시행규칙
+  form_no: 별지 제23호서식(갑)
+  revised: '2026-07-01'
+  kind: form
+  file: business-promotion-expense-adjustment-a
+  fl_seq_pdf: 168517595
+  fl_seq_hwp: 168517593
+- id: wage-ledger
+  group: labor
+  name: 임금대장
+  law: 근로기준법 시행규칙
+  form_no: 별지 제17호서식
+  revised: ''
+  kind: form
+- id: worker-register
+  group: labor
+  name: 근로자 명부
+  law: 근로기준법 시행규칙
+  form_no: 별지 제16호서식
+  revised: '2024-07-29'
+  kind: form
+- id: pay-statement
+  group: labor
+  name: 임금명세서
+  law: 근로기준법 제48조제2항, 근로기준법 시행령 제27조의2
+  form_no: ''
+  revised: ''
+  kind: none

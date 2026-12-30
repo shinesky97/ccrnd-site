@@ -632,3 +632,12 @@ img.profile-photo{height:220px}
 .cg-tag{flex:none;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;color:var(--muted);border:1px solid var(--rule);border-radius:4px;padding:1px 6px}
 .page-head + section .core-guides{margin-top:0;margin-bottom:28px}
 @media(max-width:640px){.core-guides ul{grid-template-columns:1fr}}
+
+/* 자료실 서식 표 */
+.table-wrap{overflow-x:auto;margin:14px 0 26px}
+table.forms-table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:620px}
+table.forms-table th,table.forms-table td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+table.forms-table thead th{background:var(--paper-deep);color:var(--muted);font-size:.8rem;font-weight:700;white-space:nowrap}
+table.forms-table td:nth-child(3),table.forms-table td:nth-child(4){white-space:nowrap}
+table.forms-table td:first-child{font-weight:600}
+table.forms-table a{color:var(--blue)}
